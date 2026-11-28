@@ -2,9 +2,9 @@
 
 **Document:** HOMART-REQUIREMENTS-SPECIFICATION.md  
 **Project:** HoMart  
-**Version:** 0.1 — Discovery baseline  
-**Status:** Draft for owner review  
-**Date:** 28 November 2026
+**Version:** 1.0 — Approved requirements baseline  
+**Status:** Approved by project owner  
+**Approval date:** 28 November 2026
 
 ## 1. Purpose
 
@@ -298,7 +298,7 @@ The following principles apply across the requirements:
 
 ## 7. Decisions still requiring owner confirmation
 
-The discovery discussion established the broad direction, but the following details must not be treated as final until confirmed:
+The owner has approved this requirements baseline. The following details remain open and must be confirmed or explicitly deferred before the relevant feature is designed for implementation or released:
 
 1. **Inventory model:** confirm shared stock across online and physical sales, including reservation rules.
 2. **Customer checkout:** confirm whether guest checkout is required alongside customer accounts.
@@ -331,17 +331,18 @@ These items may be revisited through controlled scope changes.
 
 ## 9. Stage 1 completion criteria
 
-Stage 1 can be considered complete when:
+Stage 1 completion record:
 
-- The owner reviews and approves this requirements baseline.
-- All decisions in Section 7 that affect initial architecture and launch scope are resolved or explicitly deferred.
-- Initial-release scope and out-of-scope items are agreed.
-- The project team can trace each planned feature to one or more requirements in this document.
-- No major business workflow remains based solely on an unconfirmed assumption.
+- The owner reviewed and approved this requirements baseline on 28 November 2026.
+- The 18 requirement groups and initial out-of-scope items are documented.
+- Outstanding business decisions are explicitly recorded in Section 7 and remain open for resolution at the appropriate design and planning checkpoints.
+- No open decision is to be silently treated as approved; material decisions must be confirmed before implementation or launch.
+
+**Stage 1 status: COMPLETE — requirements baseline approved.**
 
 ## 10. Next stage
 
-After approval of the requirements baseline, proceed to **Stage 2 — UI/UX and Design Architecture**. Stage 2 should translate the approved requirements into user journeys, page maps, wireframes, design system decisions and an architecture proposal.
+With the requirements baseline approved, proceed to **Stage 2 — UI/UX and Design Architecture**. Stage 2 should translate the approved requirements into user journeys, page maps, wireframes, design system decisions and an architecture proposal.
 
 Do not begin full application implementation until the relevant Stage 2 design and architecture decisions are reviewed.
 

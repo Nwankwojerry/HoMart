@@ -1,11 +1,13 @@
 # HoMart — Storefront Implementation Plan
 
 **Document:** HOMART-STOREFRONT-IMPLEMENTATION-PLAN.md  
-**Version:** 0.1 — Review draft  
-**Status:** Draft; not approved  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.5 — Storefront Planning  
 **Prepared:** 29 November 2026  
+**Approved:** 29 November 2026  
+**Approval:** Explicit project-owner approval received.  
 **Depends on:** Approved Stage 1 Requirements Specification, Stage 2 UI/UX & Technical Architecture Specification, Stage 3.2 Database Design Specification, Stage 3.3 Authentication & Security Plan and Stage 3.4 Core Commerce Engine Plan.
 
 ---
@@ -14,7 +16,7 @@
 
 This document defines the planned customer-facing HoMart storefront: navigation, page structure, product discovery, product details, cart, customer account touchpoints, responsive behaviour, accessibility, performance, and the service contracts it will use.
 
-This is a planning specification, not implementation. It does not create pages, components, code, database migrations, payment integrations or production configuration. Owner approval is required before it becomes the Stage 3.5 baseline.
+This is a planning specification, not implementation. It does not create pages, components, code, database migrations, payment integrations or production configuration. This document is the approved Stage 3.5 planning baseline.
 
 The storefront is one of three connected HoMart interfaces: customer storefront, administration and POS. It must use the shared catalogue, pricing, inventory and later order services. It must not become an independent source of product, price or stock truth.
 
@@ -453,4 +455,4 @@ Stage 3.5 planning can be marked complete when:
 - Launch scope is separated from future enhancements.
 - The owner explicitly approves this plan.
 
-**Approval record:** Pending project-owner review. Do not mark this plan approved until the owner explicitly approves it.
+**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.5 storefront planning baseline. This approval authorises progression to the next planning milestone; it does not authorise application coding.

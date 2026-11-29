@@ -131,5 +131,6 @@ A license has not yet been selected. Until one is added, all rights are reserved
 - Stage 1 — Requirements Specification: **Complete and approved** (28 November 2026).
 - Stage 2 — UI/UX and Technical Architecture: **Complete and approved** (29 November 2026).
 - Stage 3.2 — Database Design: **Complete and approved**, Version 1.0 (29 November 2026).
-- Next: continue Stage 3 — Implementation Planning with Milestone 3.3, Authentication and Security Planning.
+- Stage 3.3 — Authentication & Security Planning: **Draft published; awaiting owner review**.
+- Next: review and approve the Stage 3.3 plan before progressing to Milestone 3.4, Core Commerce Engine Planning.
 - Application coding has **not** started.

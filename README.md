@@ -136,3 +136,5 @@ A license has not yet been selected. Until one is added, all rights are reserved
 - Stage 3.5 — Storefront Planning: **Next milestone**.
 - Application coding has **not** started.
 - Application coding has **not** started.
+
+- Stage 3.6 — Checkout, Orders, Payments & Delivery Planning: **Draft published; awaiting owner review**.

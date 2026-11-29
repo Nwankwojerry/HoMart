@@ -1,11 +1,13 @@
 # HoMart — Core Commerce Engine Implementation Plan
 
 **Document:** HOMART-CORE-COMMERCE-ENGINE-PLAN.md  
-**Version:** 0.1 — Review draft  
-**Status:** Draft; not approved  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.4 — Core Commerce Engine Planning  
 **Prepared:** 29 November 2026  
+**Approved:** 29 November 2026  
+**Approval:** Explicit project-owner approval received.  
 **Depends on:** Approved Stage 1 Requirements Specification (Version 1.0), approved Stage 2 UI/UX & Technical Architecture Specification (Version 1.0), approved Stage 3.2 Database Design Specification (Version 1.0), and approved Stage 3.3 Authentication & Security Plan (Version 1.0).
 
 ---
@@ -14,7 +16,7 @@
 
 This document plans the domain services, business rules, data flows, implementation order and tests for HoMart's core commerce engine: catalogue, product variants, pricing, stock availability and inventory operations.
 
-It is a planning specification, not implementation. No application code, Prisma schema, database migration, live inventory, payment integration or production configuration is created by this document. Owner approval is required before this becomes the Stage 3.4 baseline.
+It is a planning specification, not implementation. No application code, Prisma schema, database migration, live inventory, payment integration or production configuration is created by this document. This document is the approved Stage 3.4 planning baseline.
 
 The core engine is the shared business foundation for the online storefront, administration area and physical POS. Those interfaces must use the same authoritative product, price and inventory rules rather than implementing separate versions.
 
@@ -440,4 +442,4 @@ Stage 3.4 planning can be marked complete when:
 - Open decisions are clearly recorded for the correct implementation gates.
 - The project owner explicitly approves this plan.
 
-**Approval record:** Pending project-owner review. Do not mark this plan approved until the owner explicitly approves it.
+**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.4 core commerce engine planning baseline. This approval authorises progression to the next planning milestone; it does not authorise application coding or production database changes.

@@ -2,11 +2,13 @@
 
 **Document:** HOMART-TESTING-DEPLOYMENT-LAUNCH-PLAN.md  
 **Project:** HoMart  
-**Version:** 0.1 — Review draft  
-**Status:** Draft; not approved  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.8 — Testing, Deployment & Launch Planning  
 **Prepared:** 29 November 2026  
+**Approved:** 29 November 2026  
+**Approval:** Explicit project-owner approval received.  
 **Depends on:** Approved Stage 1 Requirements Specification, Stage 2 UI/UX & Technical Architecture Specification, Stage 3.2 Database Design Specification, Stage 3.3 Authentication & Security Plan, Stage 3.4 Core Commerce Engine Plan, Stage 3.5 Storefront Plan, Stage 3.6 Checkout/Orders/Payments/Delivery Plan and Stage 3.7 Administration/POS Plan.
 
 ---
@@ -15,7 +17,7 @@
 
 This plan defines how HoMart will be validated, deployed, operated and released safely. It covers engineering quality gates, test environments, database migrations, security/privacy checks, payment and inventory verification, POS hardware validation, backups, monitoring, incident response, launch readiness and post-launch support.
 
-This is a planning document only. It does not deploy an application, create production infrastructure, configure real payment credentials, send customer communications or declare the system ready for launch. Owner approval is required before this becomes the Stage 3.8 baseline.
+This is a planning document only. It does not deploy an application, create production infrastructure, configure real payment credentials, send customer communications or declare the system ready for launch. This document is the approved Stage 3.8 planning baseline.
 
 ## 2. Release philosophy
 
@@ -567,4 +569,4 @@ Stage 3.8 planning is complete when:
 - Remaining platform/vendor/legal decisions are visible and have owners/gates.
 - The project owner explicitly approves this plan.
 
-**Approval record:** Pending project-owner review. Do not mark this plan approved until the owner explicitly approves it.
+**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.8 planning baseline. This approval completes Stage 3 planning; it does not declare HoMart implemented, deployed or launch-ready.

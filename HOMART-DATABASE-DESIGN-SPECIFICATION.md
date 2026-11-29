@@ -2,11 +2,12 @@
 
 **Document:** HOMART-DATABASE-DESIGN-SPECIFICATION.md  
 **Project:** HoMart  
-**Version:** 0.1 — Review draft  
+**Version:** 0.2 — Review draft  
 **Status:** Draft; not approved  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.2 — Database Design  
 **Prepared:** 29 November 2026  
+**Revision:** 0.2 adds the first consistency-review corrections; owner approval remains pending.  
 **Depends on:** Approved Stage 1 Requirements Specification (Version 1.0) and approved Stage 2 UI/UX & Technical Architecture Specification (Version 1.0)
 
 ---
@@ -160,6 +161,8 @@ Reservations affect reserved quantity, not physical on-hand quantity. The reserv
 
 ### 6.5 Transfers
 
+The implementation must account for stock in transit. Once dispatched, quantity leaves the source location but must not become sellable at the destination until received. Model this either with a dedicated in-transit location/balance or an explicit transfer-in-transit ledger linked to transfer items. Partial receipt and damaged quantities must reconcile against dispatched quantities; cancellation after dispatch requires a reversal/return movement, not deletion.
+
 - `stock_transfers`: `id`, unique `transfer_number`, `source_location_id`, `destination_location_id`, `status`, `requested_by`, nullable `approved_by`, `dispatched_at`, nullable `received_at`, `notes`, timestamps.
 - `stock_transfer_items`: `id`, `stock_transfer_id`, `variant_id`, `quantity_requested`, `quantity_dispatched`, `quantity_received`, `quantity_damaged`, `notes`.
 
@@ -210,6 +213,8 @@ A database CHECK constraint must enforce exactly one owner: an order OR a POS sa
 ### 9.2 Online payment attempts and events
 
 - `payment_attempts`: `id`, `order_id`, `provider`, nullable `provider_reference`, unique `idempotency_key`, `amount`, `status`, nullable `failure_reason`, timestamps.
+
+A payment attempt represents an attempt to collect money through an online provider; a `payments` row represents a recorded tender/settlement against the order or POS sale. Link a successful attempt to its resulting payment using a nullable unique `payment_attempt_id` on `payments` (or an equivalent explicit one-to-one relation). Failed attempts must not create successful payment rows. This avoids treating every retry as a separate captured payment. POS tender rows normally have no online payment-attempt link.
 - `payment_events`: `id`, `provider`, `provider_event_id`, `event_type`, nullable `payment_attempt_id`, `payload_reference`, `processing_status`, `received_at`, nullable `processed_at`. Unique (`provider`, `provider_event_id`).
 
 Verify provider callback authenticity server-side. Process callbacks idempotently. A browser redirect alone must never establish payment success. Do not store raw card numbers, CVV or other prohibited payment credentials. Provider selection remains open (Paystack or Flutterwave).
@@ -296,11 +301,12 @@ Outstanding quantity is ordered less accepted quantity, subject to corrections a
 - `goods_receipts`: `id`, unique `receipt_number`, `purchase_order_id`, `location_id`, `received_by`, `received_at`, `status`, nullable `supplier_delivery_reference`, `notes`, timestamps.
 - `goods_receipt_items`: `id`, `goods_receipt_id`, `purchase_order_item_id`, `quantity_delivered`, `quantity_accepted`, `quantity_rejected`, `unit_cost_snapshot`, `rejection_reason`, `inspection_notes`.
 
-Accepted quantities update inventory through a transaction and create stock movements. Rejected, damaged or quarantined quantities must not silently become sellable stock. Partial deliveries create separate receipt records. Receipt item quantities must reconcile with the related purchase order line and inspection outcome.
+Accepted quantities update inventory through a transaction and create stock movements. Rejected, damaged or quarantined quantities must not silently become sellable stock. If quarantined goods may later be accepted or rejected, represent the quarantine state explicitly rather than counting them as available inventory. Partial deliveries create separate receipt records. Receipt item quantities must reconcile with the related purchase order line and inspection outcome. `quantity_received` on a purchase order line should be derived from accepted receipt quantities (or maintained as a transactionally controlled cached total), not manually edited.
 
 ### 13.5 Supplier invoices and payments
 
 - `supplier_invoices`: `id`, `supplier_id`, nullable `purchase_order_id`, `invoice_number`, `invoice_date`, nullable `due_date`, `subtotal`, `additional_costs`, `total_amount`, `status`, timestamps.
+- `supplier_invoice_items`: `id`, `supplier_invoice_id`, nullable `purchase_order_item_id`, nullable `goods_receipt_item_id`, `description_snapshot`, `quantity`, `unit_cost`, `line_total`, timestamps. Invoice lines allow an invoice to cover multiple received lines and support matching against purchase orders/receipts. Define whether one invoice can cover multiple purchase orders and how duplicate supplier invoice numbers are scoped before implementation.
 - `supplier_payments`: `id`, `supplier_invoice_id`, `amount`, `payment_method`, nullable `payment_reference`, `payment_date`, `recorded_by`, `notes`, `created_at`.
 
 Goods receipt, supplier invoice and supplier payment are distinct events. Support part-payments and invoice balances. Avoid treating this as a full accounting/general-ledger module in the initial release. Invoice matching, tax handling, supplier credits and payment approval policy need later definition.
@@ -318,7 +324,7 @@ FIFO is an alternative that assigns costs from oldest available receipt layers. 
 A proposed `inventory_cost_layers` table may preserve receipt-level cost provenance:
 `id`, `variant_id`, `location_id`, `goods_receipt_item_id`, `quantity_received`, `quantity_remaining`, `unit_cost`, `currency`, `created_at`.
 
-If weighted average is selected, the implementation may also maintain a controlled per-variant/location valuation balance or derive it from auditable cost transactions. If FIFO is selected, remaining quantities in layers become operationally significant. Do not create two competing sources of truth.
+If weighted average is selected, the authoritative valuation should be a per-variant/location weighted-average cost balance updated transactionally from accepted receipts, returns, transfers and adjustments; receipt-level layers remain provenance/audit detail and must not independently drive the weighted-average valuation. If FIFO is selected, remaining quantities in layers become operationally significant and the layer ledger drives issue costing. Choose one authoritative valuation method and define migration/reconciliation rules; do not combine weighted-average and FIFO as competing sources of truth.
 
 ### 14.2 Cost allocation and valuation policy still required
 
@@ -394,6 +400,9 @@ The database must enforce ownership shape with CHECK constraints where possible 
 12. Return item eligibility and quantity limits must be checked against the original transaction under concurrency control.
 13. Status transitions must be validated server-side; clients must not directly set privileged states.
 14. External provider calls should use idempotency keys and reliable event/outbox handling where appropriate.
+15. Successful online payment attempts must map to a single recorded payment; retries and duplicate callbacks must not create duplicate captured tender rows.
+16. Supplier invoice line matching and supplier payment balance updates must be transactional and auditable.
+17. Dispatched stock must remain accounted for as in-transit until destination receipt or a documented reversal.
 
 ## 18. Constraints, indexes and data types
 
@@ -481,7 +490,19 @@ Implement the database in dependency-aware migrations, not as one unreviewed sch
 
 This is a proposed implementation sequence, not a final schedule. Dependencies and acceptance criteria will be refined in the remaining Stage 3 planning milestones.
 
-## 22. Review checklist
+## 22. Consistency-review findings and corrections in Version 0.2
+
+A first internal consistency pass identified several areas that needed clearer rules before owner review:
+
+1. **Online payment attempts versus payments:** clarified that attempts are collection attempts and a payment is the recorded tender/settlement; successful attempts link to a single payment.
+2. **Supplier invoice detail:** added `supplier_invoice_items` so invoice totals can be reconciled to PO/receipt lines rather than existing only as a header total.
+3. **Stock in transit:** clarified that dispatched transfers leave source stock but are not sellable at destination until receipt; an in-transit ledger/location is required.
+4. **Weighted-average versus cost layers:** clarified that one valuation method must be authoritative; receipt layers are provenance under weighted average, not a competing valuation source.
+5. **Goods receiving:** clarified treatment of quarantined stock and that received totals are controlled by the receiving workflow.
+
+These are design clarifications, not owner-approved business policies. Further review is still required for tax, supplier invoice matching, serial/batch tracking, payment reconciliation and exact operational workflows.
+
+## 23. Review checklist
 
 Before Stage 3.2 approval, review:
 - Are the domains and entities complete for the agreed initial scope?

@@ -144,4 +144,7 @@ A license has not yet been selected. Until one is added, all rights are reserved
 
 **Stage 3 — Implementation Planning: COMPLETE.** All planning milestones are approved. Application coding has not started.
 
-- Consolidated implementation roadmap: **Draft published; awaiting owner review** (`HOMART-IMPLEMENTATION-ROADMAP.md`).
+- Consolidated implementation roadmap: **Approved**, Version 1.0 (29 November 2026) (`HOMART-IMPLEMENTATION-ROADMAP.md`).
+
+
+**Implementation:** Roadmap approved. Next: Phase 0 — implementation readiness and decision register. Application coding has not yet started.

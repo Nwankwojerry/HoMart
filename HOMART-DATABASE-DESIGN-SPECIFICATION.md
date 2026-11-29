@@ -2,12 +2,13 @@
 
 **Document:** HOMART-DATABASE-DESIGN-SPECIFICATION.md  
 **Project:** HoMart  
-**Version:** 0.2 — Review draft  
-**Status:** Draft; not approved  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.2 — Database Design  
 **Prepared:** 29 November 2026  
-**Revision:** 0.2 adds the first consistency-review corrections; owner approval remains pending.  
+**Approved:** 29 November 2026  
+**Approval:** Explicit project-owner approval received.  
 **Depends on:** Approved Stage 1 Requirements Specification (Version 1.0) and approved Stage 2 UI/UX & Technical Architecture Specification (Version 1.0)
 
 ---
@@ -516,4 +517,4 @@ Before Stage 3.2 approval, review:
 - Are unresolved business rules clearly marked rather than assumed?
 - Are the launch scope and future extensibility appropriately separated?
 
-**Approval record:** Pending project-owner review. Do not mark this document approved until the owner explicitly approves it.
+**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.2 database-design baseline. This approval authorises progression to the next planning milestone; it does not by itself authorise application coding or production database changes.

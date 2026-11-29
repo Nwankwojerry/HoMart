@@ -2,10 +2,11 @@
 
 **Document:** HOMART-UI-UX-ARCHITECTURE-SPECIFICATION.md  
 **Project:** HoMart  
-**Version:** 0.1 — Consolidated design baseline  
-**Status:** Draft for project-owner review  
+**Version:** 1.0 — Approved design and architecture baseline  
+**Status:** Approved by project owner  
 **Stage:** Stage 2 — UI/UX & Design Architecture  
 **Prepared:** 28 November 2026  
+**Approval date:** 29 November 2026  
 **Depends on:** HOMART-REQUIREMENTS-SPECIFICATION.md (Version 1.0, approved 28 November 2026)
 
 ---
@@ -23,7 +24,7 @@ It translates the approved Stage 1 requirements into a proposed experience and i
 - The storefront, administration, POS, visual tokens and technology stack in this document are consolidated working baselines. They are not represented as final owner approval unless explicitly stated.
 - Open business decisions remain open. They must not be silently converted into approved policy or implementation assumptions.
 
-No application implementation is authorised by this document alone. Stage 2 must be reviewed and closed before Stage 3 implementation planning begins.
+The project owner approved this consolidated design and architecture baseline on 29 November 2026. Stage 2 is complete. No application coding is authorised by this document alone; proceed to Stage 3 implementation planning, where the build sequence, dependencies, acceptance criteria and verification evidence will be defined. Outstanding business decisions remain implementation or launch gates as identified in this document.
 
 ## 2. Product and operating context
 
@@ -896,9 +897,9 @@ The following list carries forward unresolved Stage 1 matters and adds design/te
 
 Do not block all design work on every open item. Resolve each item at its stated checkpoint, and do not implement or launch a feature whose essential policy remains undefined.
 
-## 16. Stage 2 completion and handoff criteria
+## 16. Stage 2 completion and handoff record
 
-Stage 2 can be marked complete when the project owner has reviewed the consolidated design and architecture baseline and the following are sufficiently defined for implementation planning:
+The project owner reviewed and approved this consolidated design and architecture baseline on **29 November 2026**. The baseline is sufficient to begin Stage 3 implementation planning. The following design areas are documented:
 
 1. Storefront navigation, page inventory and primary customer journeys.
 2. Admin navigation, operational workflows and staff role/permission matrix.
@@ -911,7 +912,7 @@ Stage 2 can be marked complete when the project owner has reviewed the consolida
 
 Before Stage 3 starts, convert the accepted architecture into a sequenced implementation plan with dependency order, acceptance criteria and test evidence.
 
-**Current Stage 2 status: CONSOLIDATED DRAFT — awaiting project-owner review.**
+**Stage 2 status: COMPLETE — consolidated UI/UX and technical architecture baseline approved by the project owner on 29 November 2026.**
 
 ---
 

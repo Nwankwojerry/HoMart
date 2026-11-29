@@ -53,6 +53,8 @@ The approved plans remain authoritative for their respective subject areas. If t
 
 ### Phase 0 — Implementation readiness and decision register
 
+**Current status:** In progress. A separate implementation decision register has been published. Repository inspection confirms the documented planning files are present, but root application files such as `package.json`, Next.js configuration, TypeScript configuration and Prisma schema were not found at the inspected paths. Local clone/untracked-work verification remains outstanding.
+
 **Goal:** Make sure the repository, access, environment plan and implementation gates are ready before feature development.
 
 Tasks:

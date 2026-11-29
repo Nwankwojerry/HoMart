@@ -143,3 +143,5 @@ A license has not yet been selected. Until one is added, all rights are reserved
 - Stage 3.8 — Testing, Deployment & Launch Planning: **Complete and approved**, Version 1.0 (29 November 2026).
 
 **Stage 3 — Implementation Planning: COMPLETE.** All planning milestones are approved. Application coding has not started.
+
+- Consolidated implementation roadmap: **Draft published; awaiting owner review** (`HOMART-IMPLEMENTATION-ROADMAP.md`).

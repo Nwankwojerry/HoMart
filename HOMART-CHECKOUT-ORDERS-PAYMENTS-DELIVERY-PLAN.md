@@ -2,11 +2,13 @@
 
 **Document:** HOMART-CHECKOUT-ORDERS-PAYMENTS-DELIVERY-PLAN.md  
 **Project:** HoMart  
-**Version:** 0.1 — Review draft  
-**Status:** Draft; not approved  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.6 — Checkout, Orders, Payments & Delivery Planning  
 **Prepared:** 29 November 2026  
+**Approved:** 29 November 2026  
+**Approval:** Explicit project-owner approval received.  
 **Depends on:** Approved Stage 1 Requirements Specification (Version 1.0), Stage 2 UI/UX & Technical Architecture Specification (Version 1.0), Stage 3.2 Database Design Specification (Version 1.0), Stage 3.3 Authentication & Security Plan (Version 1.0), Stage 3.4 Core Commerce Engine Plan (Version 1.0), and Stage 3.5 Storefront Plan (Version 1.0).
 
 ---
@@ -15,7 +17,7 @@
 
 This document plans the complete online purchase lifecycle after a customer chooses to check out: cart validation, customer and address capture, delivery serviceability, delivery pricing, stock reservation, order creation, payment processing, Pay on Delivery, order management, fulfilment, delivery tracking, cancellation, failure handling and customer communications.
 
-It is a planning specification, not implementation. It does not create application code, payment-provider accounts, API credentials, database migrations, live delivery integrations or production settings. Owner approval is required before this becomes the Stage 3.6 baseline.
+It is a planning specification, not implementation. It does not create application code, payment-provider accounts, API credentials, database migrations, live delivery integrations or production settings. This document is the approved Stage 3.6 planning baseline.
 
 This plan focuses on online orders and home delivery. Physical walk-in sales remain a separate POS transaction workflow in Stage 3.7. Online orders and POS sales share catalogue, pricing, inventory, payment, refund and reporting foundations where appropriate.
 
@@ -669,4 +671,4 @@ Stage 3.6 planning can be marked complete when:
 - Launch scope is separated from future enhancements.
 - The project owner explicitly approves this plan.
 
-**Approval record:** Pending project-owner review. Do not mark this plan approved until the owner explicitly approves it.
+**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.6 planning baseline. This approval authorises progression to the next planning milestone; it does not authorise application coding, payment-provider onboarding or production payment activation.

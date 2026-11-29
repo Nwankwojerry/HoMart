@@ -107,9 +107,11 @@ This approach is intended to make future customisation easier without requiring 
 
 ## Current Project Status
 
-**Status: Initial project setup and requirements planning.**
+**Stage 1 — Requirements: COMPLETE and approved (28 November 2026).**  
+**Stage 2 — UI/UX & Technical Architecture: COMPLETE and approved (29 November 2026).**  
+**Next: Stage 3 — Implementation Planning.**
 
-The repository and project documentation are being established before application implementation begins. Technology choices, detailed requirements, interface designs, and implementation details will be confirmed as the relevant stages are completed.
+The approved requirements baseline and consolidated UI/UX and architecture specification are documented in the repository. Application coding has not started. Stage 3 will establish the implementation sequence, dependencies, acceptance criteria and verification plan before development begins.
 
 ## Scope Notes
 

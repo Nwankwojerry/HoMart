@@ -1,11 +1,13 @@
 # HoMart — Authentication & Security Implementation Plan
 
 **Document:** HOMART-AUTHENTICATION-SECURITY-PLAN.md  
-**Version:** 0.1 — Review draft  
-**Status:** Draft; not approved  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.3 — Authentication and Security Planning  
 **Prepared:** 29 November 2026  
+**Approved:** 29 November 2026  
+**Approval:** Explicit project-owner approval received.  
 **Depends on:** Approved Stage 1 Requirements Specification (Version 1.0), approved Stage 2 UI/UX & Technical Architecture Specification (Version 1.0), and approved Stage 3.2 Database Design Specification (Version 1.0).
 
 ---
@@ -14,7 +16,7 @@
 
 This document plans the authentication, session management, authorisation and application-security foundation for HoMart. It defines proposed boundaries, workflows, controls, implementation order and acceptance evidence.
 
-It is a planning document, not an implementation. No authentication configuration, middleware, schema migration, credentials, production settings or application code are changed by this document. Owner approval is required before this becomes the Stage 3.3 baseline.
+It is a planning document, not an implementation. No authentication configuration, middleware, schema migration, credentials, production settings or application code are changed by this document. This document is the approved Stage 3.3 planning baseline.
 
 ## 2. Security objectives
 
@@ -361,4 +363,4 @@ Stage 3.3 planning can be marked complete when:
 - Open decisions have owners/checkpoints and do not block unrelated planning.
 - The owner explicitly approves the Stage 3.3 plan.
 
-**Approval record:** Pending project-owner review. Do not mark this plan approved until the owner explicitly approves it.
+**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.3 authentication and security planning baseline. This approval authorises progression to the next planning milestone; it does not authorise application coding or production security changes.

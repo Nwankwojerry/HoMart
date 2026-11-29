@@ -132,6 +132,7 @@ A license has not yet been selected. Until one is added, all rights are reserved
 - Stage 2 — UI/UX and Technical Architecture: **Complete and approved** (29 November 2026).
 - Stage 3.2 — Database Design: **Complete and approved**, Version 1.0 (29 November 2026).
 - Stage 3.3 — Authentication & Security Planning: **Complete and approved**, Version 1.0 (29 November 2026).
-- Stage 3.4 — Core Commerce Engine Planning: **Draft published; awaiting owner review**.
+- Stage 3.4 — Core Commerce Engine Planning: **Complete and approved**, Version 1.0 (29 November 2026).
+- Stage 3.5 — Storefront Planning: **Next milestone**.
 - Application coding has **not** started.
 - Application coding has **not** started.

@@ -137,4 +137,5 @@ A license has not yet been selected. Until one is added, all rights are reserved
 - Application coding has **not** started.
 - Application coding has **not** started.
 
-- Stage 3.6 — Checkout, Orders, Payments & Delivery Planning: **Draft published; awaiting owner review**.
+- Stage 3.6 — Checkout, Orders, Payments & Delivery Planning: **Complete and approved**, Version 1.0 (29 November 2026).
+- Stage 3.7 — Administration & POS Planning: **Next milestone**.

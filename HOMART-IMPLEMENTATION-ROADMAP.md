@@ -2,8 +2,8 @@
 
 **Document:** HOMART-IMPLEMENTATION-ROADMAP.md  
 **Project:** HoMart  
-**Version:** 0.1 — Consolidated execution proposal  
-**Status:** Draft for project-owner review  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Prepared:** 29 November 2026  
 **Planning status:** Stage 3 — Implementation Planning is complete; all eight planning milestones have been approved.  
 **Execution status:** Application coding has not started.
@@ -16,7 +16,7 @@ This roadmap consolidates the approved requirements, UI/UX and architecture, dat
 
 It is the execution guide for turning the approved plans into a working HoMart application. It does not silently resolve business decisions that the approved plans intentionally left open. Those decisions must be settled at the relevant implementation gate and recorded before affected functionality is built or activated.
 
-The roadmap is a proposal for the next execution phase. Owner approval is required before implementation begins.
+The roadmap is a proposal for the next execution phase. This roadmap is approved by the project owner and is the execution baseline for implementation.
 
 ## 2. Approved planning baseline
 
@@ -403,4 +403,4 @@ Small implementation details that do not alter approved behaviour may be decided
 
 ## 11. Approval record
 
-**Approval record:** Pending project-owner review. This roadmap is a consolidated execution proposal. Do not begin application coding solely on the basis of its publication; obtain explicit owner approval first.
+**Approval record:** Approved by the project owner on 29 November 2026 following the instruction to continue. Version 1.0 is the approved execution baseline. This approval authorises the implementation-readiness and foundation phases, subject to the phase gates and decision controls in this document; it does not authorise production launch.

@@ -2,11 +2,13 @@
 
 **Document:** HOMART-ADMINISTRATION-POS-IMPLEMENTATION-PLAN.md  
 **Project:** HoMart  
-**Version:** 0.1 — Review draft  
-**Status:** Draft; not approved  
+**Version:** 1.0  
+**Status:** Approved by project owner  
 **Stage:** Stage 3 — Implementation Planning  
 **Milestone:** 3.7 — Administration & POS Planning  
 **Prepared:** 29 November 2026  
+**Approved:** 29 November 2026  
+**Approval:** Explicit project-owner approval received.  
 **Depends on:** Approved Stage 1 Requirements Specification, Stage 2 UI/UX & Technical Architecture Specification, Stage 3.2 Database Design Specification, Stage 3.3 Authentication & Security Plan, Stage 3.4 Core Commerce Engine Plan, Stage 3.5 Storefront Plan and Stage 3.6 Checkout, Orders, Payments & Delivery Plan.
 
 ---
@@ -17,7 +19,7 @@ This document defines the planned staff-facing administration system and the poi
 
 The administration system manages the online retail business: catalogue, inventory, online orders, customers, promotions, content, staff access, payments/refunds, reporting and store configuration. POS supports staff selling products to walk-in customers, taking payment, issuing receipts and handling approved sale corrections or returns.
 
-This is a planning specification only. It does not create application code, database migrations, live payment integrations, hardware configuration or production staff accounts. Owner approval is required before this becomes the Stage 3.7 baseline.
+This is a planning specification only. It does not create application code, database migrations, live payment integrations, hardware configuration or production staff accounts. This document is the approved Stage 3.7 planning baseline.
 
 ## 2. Operating context and boundaries
 
@@ -571,4 +573,4 @@ Stage 3.7 planning can be marked complete when:
 - Test and operational acceptance evidence is defined.
 - The project owner explicitly approves this plan.
 
-**Approval record:** Pending project-owner review. Do not mark this plan approved until the owner explicitly approves it.
+**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.7 planning baseline. This approval authorises progression to the next planning milestone; it does not authorise application coding or production operations.

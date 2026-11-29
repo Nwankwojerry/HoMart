@@ -147,4 +147,6 @@ A license has not yet been selected. Until one is added, all rights are reserved
 - Consolidated implementation roadmap: **Approved**, Version 1.0 (29 November 2026) (`HOMART-IMPLEMENTATION-ROADMAP.md`).
 
 
-**Implementation:** Roadmap approved. Next: Phase 0 — implementation readiness and decision register. Application coding has not yet started.
+**Implementation:** Roadmap approved. Phase 0 — implementation readiness: **In progress**. Decision register published. Application coding has not yet started.
+
+- Implementation decision register: **Active** (`HOMART-IMPLEMENTATION-DECISION-REGISTER.md`).

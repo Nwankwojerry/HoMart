@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 20.9 or newer (Node.js 22 LTS is the project CI baseline).
+- Node.js 22 LTS (the version is recorded in `.nvmrc`).
 - npm (included with Node.js).
 - Git.
 
@@ -16,6 +16,14 @@ cd HoMart
 git switch phase-1/project-foundation
 ```
 
+If you already cloned the repository, fetch the latest work before switching:
+
+```bash
+git fetch origin
+git switch phase-1/project-foundation
+git pull
+```
+
 ## Install and run
 
 ```bash
@@ -25,6 +33,8 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
+
+The initial application shell does not require a database connection. Do not add database credentials yet.
 
 ## Quality checks
 
@@ -49,3 +59,5 @@ GitHub Actions runs the same checks for pull requests and pushes to the active P
 ## Current limitations
 
 This is an initial foundation scaffold. It has not yet been installed, run, built or browser-tested in a real development environment. A successful GitHub commit is not evidence that those checks passed. Do not deploy it to production or connect live payment services.
+
+The dependency lockfile will be generated and committed during the first local installation so the exact dependency graph can be reviewed and CI can move to reproducible `npm ci` installs.

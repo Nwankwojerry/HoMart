@@ -235,7 +235,7 @@ model StaffRoleAssignment {
 
   staffUser StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
   role      Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  location  Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  location  Location? @relation(fields: [locationId], references: [id], onDelete: Restrict)
 
   @@index([staffUserId, roleId])
   @@index([locationId])
@@ -463,8 +463,9 @@ model Inventory {
   quantityReserved  Decimal  @default(0) @map("quantity_reserved") @db.Decimal(14, 3)
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  variant  ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
-  location Location       @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  variant      ProductVariant      @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  location     Location            @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  reservations StockReservation[]
 
   @@unique([variantId, locationId])
   @@index([locationId, variantId])
@@ -491,7 +492,7 @@ model StockMovement {
 
   variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
   location    Location       @relation(fields: [locationId], references: [id], onDelete: Restrict)
-  performedBy StaffUser?     @relation("StockMovementPerformer", fields: [performedByStaffId], references: [id], onDelete: SetNull)
+  performedBy StaffUser?     @relation("StockMovementPerformer", fields: [performedByStaffId], references: [id], onDelete: Restrict)
   orderItem   OrderItem?     @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
 
   @@index([variantId, locationId, createdAt])
@@ -516,9 +517,10 @@ model StockReservation {
   createdAt         DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  variant  ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
-  location Location       @relation(fields: [locationId], references: [id], onDelete: Restrict)
-  order    Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  location  Location       @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  inventory Inventory      @relation(fields: [variantId, locationId], references: [variantId, locationId], onDelete: Restrict)
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@index([orderId, status])
   @@index([variantId, locationId, status])
@@ -529,7 +531,7 @@ model StockReservation {
 model Cart {
   id                       String     @id @default(uuid()) @db.Uuid
   customerId               String?    @map("customer_id") @db.Uuid
-  guestSessionTokenHash    String?    @unique @map("guest_session_token_hash") @db.VarChar(128)
+  guestSessionTokenHash    String?    @map("guest_session_token_hash") @db.VarChar(128)
   status                   CartStatus @default(ACTIVE)
   expiresAt                DateTime?  @map("expires_at") @db.Timestamptz(6)
   createdAt                DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -626,7 +628,7 @@ model OrderItem {
   createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
   stockMovements StockMovement[]
 
   @@index([orderId])

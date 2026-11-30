@@ -537,7 +537,7 @@ model Cart {
   createdAt                DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  customer Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer Customer?  @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items    CartItem[]
   order    Order?
 
@@ -599,7 +599,7 @@ model Order {
   createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  cart             Cart?              @relation(fields: [cartId], references: [id], onDelete: SetNull)
+  cart             Cart?              @relation(fields: [cartId], references: [id], onDelete: Restrict)
   customer         Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
   items            OrderItem[]
   statusHistory    OrderStatusHistory[]

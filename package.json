@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.0.0",
+    "npm": ">=11.6.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -29,5 +30,6 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
     "vitest": "^4.0.15"
-  }
+  },
+  "packageManager": "npm@11.21.3"
 }

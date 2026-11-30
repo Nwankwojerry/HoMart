@@ -12,7 +12,7 @@ BEGIN
   WHERE table_schema='public' AND table_type='BASE TABLE';
   IF table_count <> 27 THEN RAISE EXCEPTION 'Expected 27 tables; found %', table_count; END IF;
 
-  SELECT count(*) INTO enum_count
+  SELECT count(DISTINCT t.oid) INTO enum_count
   FROM pg_type t JOIN pg_enum e ON e.enumtypid=t.oid
   JOIN pg_namespace n ON n.oid=t.typnamespace
   WHERE n.nspname='public';

@@ -106,6 +106,23 @@ enum StockReservationStatus {
   @@map("stock_reservation_status")
 }
 
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  ABANDONED
+  EXPIRED
+
+  @@map("cart_status")
+}
+
+enum OrderStatusDomain {
+  ORDER
+  PAYMENT
+  FULFILMENT
+
+  @@map("order_status_domain")
+}
+
 model Customer {
   id        String         @id @default(uuid()) @db.Uuid
   userId    String?        @unique @map("user_id") @db.VarChar(255)
@@ -118,6 +135,8 @@ model Customer {
   updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   addresses CustomerAddress[]
+  carts     Cart[]
+  orders    Order[]
 
   @@index([email])
   @@index([phone])
@@ -317,6 +336,8 @@ model ProductVariant {
   inventories     Inventory[]
   stockMovements  StockMovement[]
   reservations    StockReservation[]
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
 
   @@index([productId, status])
   @@map("product_variants")
@@ -496,9 +517,134 @@ model StockReservation {
 
   variant  ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
   location Location       @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  order    Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
   @@index([orderId, status])
   @@index([variantId, locationId, status])
   @@index([expiresAt, status])
   @@map("stock_reservations")
+}
+
+model Cart {
+  id                       String     @id @default(uuid()) @db.Uuid
+  customerId               String?    @map("customer_id") @db.Uuid
+  guestSessionTokenHash    String?    @unique @map("guest_session_token_hash") @db.VarChar(128)
+  status                   CartStatus @default(ACTIVE)
+  expiresAt                DateTime?  @map("expires_at") @db.Timestamptz(6)
+  createdAt                DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  customer Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items    CartItem[]
+  order    Order?
+
+  @@index([customerId, status, updatedAt])
+  @@index([status, expiresAt])
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  cartId    String   @map("cart_id") @db.Uuid
+  variantId String   @map("variant_id") @db.Uuid
+  quantity  Decimal  @db.Decimal(14, 3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, variantId])
+  @@index([variantId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                         String   @id @default(uuid()) @db.Uuid
+  orderNumber                String   @unique @map("order_number") @db.VarChar(48)
+  cartId                     String?  @unique @map("cart_id") @db.Uuid
+  customerId                 String?  @map("customer_id") @db.Uuid
+  channel                    String   @default("ONLINE") @db.VarChar(20)
+  orderStatus                String   @default("PENDING") @map("order_status") @db.VarChar(40)
+  paymentStatus              String   @default("PENDING") @map("payment_status") @db.VarChar(40)
+  fulfilmentStatus           String   @default("PENDING") @map("fulfilment_status") @db.VarChar(40)
+
+  subtotal                   Decimal  @db.Decimal(14, 2)
+  discountTotal              Decimal  @default(0) @map("discount_total") @db.Decimal(14, 2)
+  deliveryFee                Decimal  @default(0) @map("delivery_fee") @db.Decimal(14, 2)
+  taxTotal                   Decimal  @default(0) @map("tax_total") @db.Decimal(14, 2)
+  grandTotal                 Decimal  @map("grand_total") @db.Decimal(14, 2)
+  currency                   String   @default("NGN") @db.Char(3)
+
+  customerNameSnapshot       String   @map("customer_name_snapshot") @db.VarChar(200)
+  customerPhoneSnapshot      String   @map("customer_phone_snapshot") @db.VarChar(32)
+  customerEmailSnapshot      String?  @map("customer_email_snapshot") @db.VarChar(320)
+
+  deliveryRecipientName      String   @map("delivery_recipient_name") @db.VarChar(200)
+  deliveryPhone              String   @map("delivery_phone") @db.VarChar(32)
+  deliveryAddressLine1       String   @map("delivery_address_line_1") @db.VarChar(255)
+  deliveryAddressLine2       String?  @map("delivery_address_line_2") @db.VarChar(255)
+  deliveryCity               String   @map("delivery_city") @db.VarChar(120)
+  deliveryState              String   @map("delivery_state") @db.VarChar(120)
+  deliveryPostalCode         String?  @map("delivery_postal_code") @db.VarChar(24)
+  deliveryCountryCode        String   @default("NG") @map("delivery_country_code") @db.Char(2)
+  deliveryLandmark           String?  @map("delivery_landmark") @db.VarChar(255)
+
+  customerNote               String?  @map("customer_note")
+  checkoutIdempotencyKeyHash String?  @unique @map("checkout_idempotency_key_hash") @db.VarChar(128)
+  placedAt                   DateTime? @map("placed_at") @db.Timestamptz(6)
+  createdAt                  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  cart             Cart?              @relation(fields: [cartId], references: [id], onDelete: SetNull)
+  customer         Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+  statusHistory    OrderStatusHistory[]
+  stockReservations StockReservation[]
+
+  @@index([customerId, createdAt])
+  @@index([orderStatus, createdAt])
+  @@index([paymentStatus, createdAt])
+  @@index([fulfilmentStatus, createdAt])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                    String   @id @default(uuid()) @db.Uuid
+  orderId               String   @map("order_id") @db.Uuid
+  variantId             String?  @map("variant_id") @db.Uuid
+  productNameSnapshot   String   @map("product_name_snapshot") @db.VarChar(240)
+  variantNameSnapshot   String   @map("variant_name_snapshot") @db.VarChar(160)
+  skuSnapshot           String   @map("sku_snapshot") @db.VarChar(80)
+  quantity              Decimal  @db.Decimal(14, 3)
+  unitPrice             Decimal  @map("unit_price") @db.Decimal(14, 2)
+  discountAmount        Decimal  @default(0) @map("discount_amount") @db.Decimal(14, 2)
+  taxAmount             Decimal  @default(0) @map("tax_amount") @db.Decimal(14, 2)
+  lineTotal             Decimal  @map("line_total") @db.Decimal(14, 2)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([variantId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id                 String            @id @default(uuid()) @db.Uuid
+  orderId            String            @map("order_id") @db.Uuid
+  statusDomain       OrderStatusDomain @map("status_domain")
+  oldStatus          String?           @map("old_status") @db.VarChar(40)
+  newStatus          String            @map("new_status") @db.VarChar(40)
+  changedByUserId    String?           @map("changed_by_user_id") @db.VarChar(255)
+  reason             String?           @db.VarChar(500)
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, statusDomain, createdAt])
+  @@index([changedByUserId, createdAt])
+  @@map("order_status_history")
 }

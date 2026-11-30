@@ -106,7 +106,7 @@ The database seed creates only clearly synthetic catalogue fixtures (demo brand,
 Run only against an isolated HoMart development or test database after Prisma client generation:
 
 ```bash
-HOMART_SEED_ALLOW=1 HOMART_SEED_TARGET=development NODE_ENV=development npm run db:seed
+DATABASE_URL=<dev-branch-url> DIRECT_URL=<dev-branch-direct-url> HOMART_SEED_ALLOW=1 HOMART_SEED_TARGET=development NODE_ENV=development npm run db:seed
 ```
 
 The script requires the `homart` database, a Neon or local host, explicit seed opt-in, and a development/test target. It refuses production mode and does not contain credentials. Never point it at a live/production database.

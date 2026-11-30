@@ -48,7 +48,7 @@ The final catalogue and availability remain subject to the business.
 
 Capabilities will be introduced in controlled phases. Features with unresolved business or operational policies will not be activated by assumption.
 
-## Proposed technology direction
+## Technology stack
 
 | Area | Direction |
 |---|---|
@@ -56,13 +56,13 @@ Capabilities will be introduced in controlled phases. Features with unresolved b
 | Language | TypeScript |
 | Styling | Tailwind CSS |
 | Database | PostgreSQL (Neon) |
-| ORM | Prisma |
+| ORM | Prisma ORM 7 |
 | Authentication | Better Auth |
 | Payments | Paystack or Flutterwave — decision pending |
 | Hosting | Vercel |
 | Version control | Git and GitHub |
 
-These choices are the approved planning direction where documented; provider and operational decisions remain open in the implementation decision register.
+Payment provider and operational decisions remain open in the implementation decision register.
 
 ## Project documents
 
@@ -71,15 +71,16 @@ These choices are the approved planning direction where documented; provider and
 - `HOMART-IMPLEMENTATION-ROADMAP.md` — approved execution roadmap.
 - `HOMART-IMPLEMENTATION-DECISION-REGISTER.md` — open, proposed and deferred implementation decisions.
 - `docs/DEVELOPMENT-WORKFLOW.md` — branch, review, environment and verification workflow.
+- `docs/DATABASE-SETUP.md` — Prisma and Neon environment setup.
 
-## Current status
+## Current implementation status
 
-- **Stage 1 — Requirements:** Complete and approved (28 November 2026).
-- **Stage 2 — UI/UX and Technical Architecture:** Complete and approved (29 November 2026).
-- **Stage 3 — Implementation Planning:** Complete; all planning milestones approved.
-- **Phase 0 — Implementation readiness:** In progress. The GitHub repository has been inspected and a dedicated Phase 1 working branch has been created. Local clone/untracked-work verification and local environment validation remain outstanding.
-- **Phase 1 — Project foundation:** Preparation started on the working branch; application runtime and CI checks have not yet been established or verified.
-- **Application coding:** Not yet started.
+- **Planning stages 1–3:** Complete and approved.
+- **Phase 0 — Implementation readiness:** Core repository and branch workflow established. Local clone/runtime validation remains to be completed on the user's development device.
+- **Phase 1 — Project foundation:** Application skeleton, homepage, health endpoint, currency utility, tests and GitHub CI are implemented. The recorded CI run for commit `1f9ae7528c6b59cb9d7efb63c634b8bf7fb2964` completed successfully.
+- **Phase 2.1 — Database tooling:** Prisma 7, Neon adapter, PostgreSQL schema/configuration and CI generation checks are being added. No live database is connected yet.
+- **Business schema and migrations:** Not yet implemented.
+- **Production deployment:** Not configured; no live store URL is available.
 
 The repository is not production-ready. No real payment collection, live customer traffic or live POS operation is authorised by approval of the roadmap.
 

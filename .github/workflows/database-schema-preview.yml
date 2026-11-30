@@ -1,4 +1,4 @@
-name: Database schema preview
+name: Database schema preview and migration packaging
 
 on:
   workflow_dispatch:
@@ -10,16 +10,21 @@ on:
       - ".github/workflows/database-schema-preview.yml"
 
 permissions:
-  contents: read
-  actions: read
+  contents: write
+
+concurrency:
+  group: database-schema-preview-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   preview:
-    name: Generate Prisma SQL preview
+    name: Generate and package reviewed SQL
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -37,15 +42,356 @@ jobs:
         env:
           DIRECT_URL: postgresql://ci:ci@localhost:5432/homart?schema=public
 
-      - name: Generate SQL from empty database
+      - name: Generate SQL preview from the complete Prisma schema
         run: npx prisma migrate diff --from-empty --to-schema=prisma/schema.prisma --script --output=prisma-schema-preview.sql
         env:
           DIRECT_URL: postgresql://ci:ci@localhost:5432/homart?schema=public
 
-      - name: Upload SQL preview
+      - name: Package initial migration and PostgreSQL safeguards
+        shell: bash
+        run: |
+          set -euo pipefail
+          INIT_DIR="prisma/migrations/20261130010000_init"
+          IMMUTABLE_DIR="prisma/migrations/20261130020000_immutable_ledgers"
+          mkdir -p "$INIT_DIR" "$IMMUTABLE_DIR"
+
+          if [ ! -f "$INIT_DIR/migration.sql" ]; then
+            cp prisma-schema-preview.sql "$INIT_DIR/migration.sql"
+            cat >> "$INIT_DIR/migration.sql" <<'SQL'
+
+          -- PostgreSQL integrity safeguards not currently expressible in Prisma Schema Language.
+          CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+          CREATE UNIQUE INDEX "customer_addresses_one_default_idx"
+            ON "customer_addresses" ("customer_id")
+            WHERE "is_default" = TRUE;
+
+          CREATE UNIQUE INDEX "staff_role_assignments_global_unique_idx"
+            ON "staff_role_assignments" ("staff_user_id", "role_id")
+            WHERE "location_id" IS NULL;
+
+          CREATE UNIQUE INDEX "staff_role_assignments_location_unique_idx"
+            ON "staff_role_assignments" ("staff_user_id", "role_id", "location_id")
+            WHERE "location_id" IS NOT NULL;
+
+          CREATE UNIQUE INDEX "product_categories_one_primary_idx"
+            ON "product_categories" ("product_id")
+            WHERE "is_primary" = TRUE;
+
+          CREATE UNIQUE INDEX "product_images_one_primary_product_idx"
+            ON "product_images" ("product_id")
+            WHERE "is_primary" = TRUE AND "variant_id" IS NULL;
+
+          CREATE UNIQUE INDEX "product_images_one_primary_variant_idx"
+            ON "product_images" ("product_id", "variant_id")
+            WHERE "is_primary" = TRUE AND "variant_id" IS NOT NULL;
+
+          ALTER TABLE "categories"
+            ADD CONSTRAINT "categories_parent_not_self_check"
+            CHECK ("parent_id" IS NULL OR "parent_id" <> "id");
+
+          ALTER TABLE "product_variants"
+            ADD CONSTRAINT "product_variants_positive_dimensions_check"
+            CHECK (
+              ("weight_grams" IS NULL OR "weight_grams" > 0)
+              AND ("length_mm" IS NULL OR "length_mm" > 0)
+              AND ("width_mm" IS NULL OR "width_mm" > 0)
+              AND ("height_mm" IS NULL OR "height_mm" > 0)
+            );
+
+          ALTER TABLE "variant_prices"
+            ADD CONSTRAINT "variant_prices_nonnegative_amount_check"
+            CHECK ("amount" >= 0);
+
+          ALTER TABLE "variant_prices"
+            ADD CONSTRAINT "variant_prices_valid_period_check"
+            CHECK ("effective_until" IS NULL OR "effective_until" > "effective_from");
+
+          ALTER TABLE "variant_prices"
+            ADD CONSTRAINT "variant_prices_no_overlapping_periods_excl"
+            EXCLUDE USING gist (
+              "variant_id" WITH =,
+              tstzrange(
+                "effective_from",
+                COALESCE("effective_until", 'infinity'::timestamptz),
+                '[)'
+              ) WITH &&
+            );
+
+          ALTER TABLE "inventory"
+            ADD CONSTRAINT "inventory_nonnegative_quantities_check"
+            CHECK ("quantity_on_hand" >= 0 AND "quantity_reserved" >= 0);
+
+          ALTER TABLE "inventory"
+            ADD CONSTRAINT "inventory_reserved_not_over_on_hand_check"
+            CHECK ("quantity_reserved" <= "quantity_on_hand");
+
+          ALTER TABLE "stock_movements"
+            ADD CONSTRAINT "stock_movements_nonzero_quantity_check"
+            CHECK ("quantity_change" <> 0);
+
+          ALTER TABLE "stock_movements"
+            ADD CONSTRAINT "stock_movements_direction_check"
+            CHECK (
+              ("movement_type" IN ('RECEIPT', 'CUSTOMER_RETURN', 'TRANSFER_IN') AND "quantity_change" > 0)
+              OR ("movement_type" IN ('ONLINE_SALE', 'POS_SALE', 'TRANSFER_OUT', 'DAMAGE', 'TRANSFER_DAMAGE') AND "quantity_change" < 0)
+              OR "movement_type" = 'ADJUSTMENT'
+            );
+
+          ALTER TABLE "stock_movements"
+            ADD CONSTRAINT "stock_movements_source_shape_v1_check"
+            CHECK (
+              (
+                "source_type" = 'ORDER_ITEM'
+                AND "order_item_id" IS NOT NULL
+                AND "goods_receipt_item_id" IS NULL
+                AND "pos_sale_item_id" IS NULL
+                AND "return_item_id" IS NULL
+                AND "stock_transfer_item_id" IS NULL
+                AND "movement_type" = 'ONLINE_SALE'
+              )
+              OR
+              (
+                "source_type" IN ('OPENING_BALANCE', 'ADJUSTMENT')
+                AND "goods_receipt_item_id" IS NULL
+                AND "order_item_id" IS NULL
+                AND "pos_sale_item_id" IS NULL
+                AND "return_item_id" IS NULL
+                AND "stock_transfer_item_id" IS NULL
+                AND "movement_type" IN ('ADJUSTMENT', 'DAMAGE')
+              )
+            );
+
+          ALTER TABLE "stock_reservations"
+            ADD CONSTRAINT "stock_reservations_positive_quantity_check"
+            CHECK ("quantity" > 0);
+
+          ALTER TABLE "carts"
+            ADD CONSTRAINT "carts_has_owner_check"
+            CHECK ("customer_id" IS NOT NULL OR "guest_session_token_hash" IS NOT NULL);
+
+          ALTER TABLE "cart_items"
+            ADD CONSTRAINT "cart_items_positive_quantity_check"
+            CHECK ("quantity" > 0);
+
+          ALTER TABLE "orders"
+            ADD CONSTRAINT "orders_online_channel_only_check"
+            CHECK ("channel" = 'ONLINE');
+
+          ALTER TABLE "orders"
+            ADD CONSTRAINT "orders_nonnegative_totals_check"
+            CHECK (
+              "subtotal" >= 0
+              AND "discount_total" >= 0
+              AND "delivery_fee" >= 0
+              AND "tax_total" >= 0
+              AND "grand_total" >= 0
+              AND "discount_total" <= "subtotal"
+            );
+
+          ALTER TABLE "orders"
+            ADD CONSTRAINT "orders_required_snapshot_text_check"
+            CHECK (
+              length(btrim("customer_name_snapshot")) > 0
+              AND length(btrim("customer_phone_snapshot")) > 0
+              AND length(btrim("delivery_recipient_name")) > 0
+              AND length(btrim("delivery_phone")) > 0
+              AND length(btrim("delivery_address_line_1")) > 0
+              AND length(btrim("delivery_city")) > 0
+              AND length(btrim("delivery_state")) > 0
+            );
+
+          ALTER TABLE "order_items"
+            ADD CONSTRAINT "order_items_valid_amounts_check"
+            CHECK (
+              "quantity" > 0
+              AND "unit_price" >= 0
+              AND "discount_amount" >= 0
+              AND "tax_amount" >= 0
+              AND "line_total" >= 0
+              AND "discount_amount" <= ("quantity" * "unit_price")
+            );
+
+          ALTER TABLE "order_status_history"
+            ADD CONSTRAINT "order_status_history_new_status_not_empty_check"
+            CHECK (length(btrim("new_status")) > 0);
+          SQL
+          fi
+
+          if [ ! -f "$IMMUTABLE_DIR/migration.sql" ]; then
+            cat > "$IMMUTABLE_DIR/migration.sql" <<'SQL'
+          -- Protect purchase-time snapshots and append-only financial/stock histories.
+          CREATE OR REPLACE FUNCTION homart_reject_append_only_mutation()
+          RETURNS trigger
+          LANGUAGE plpgsql
+          AS $$
+          BEGIN
+            RAISE EXCEPTION 'Table %.% is append-only; % is not permitted.',
+              TG_TABLE_SCHEMA, TG_TABLE_NAME, TG_OP
+              USING ERRCODE = '55000';
+          END;
+          $$;
+
+          CREATE TRIGGER order_items_append_only
+            BEFORE UPDATE OR DELETE ON "order_items"
+            FOR EACH ROW EXECUTE FUNCTION homart_reject_append_only_mutation();
+
+          CREATE TRIGGER order_status_history_append_only
+            BEFORE UPDATE OR DELETE ON "order_status_history"
+            FOR EACH ROW EXECUTE FUNCTION homart_reject_append_only_mutation();
+
+          CREATE TRIGGER stock_movements_append_only
+            BEFORE UPDATE OR DELETE ON "stock_movements"
+            FOR EACH ROW EXECUTE FUNCTION homart_reject_append_only_mutation();
+
+          CREATE OR REPLACE FUNCTION homart_protect_order_snapshot()
+          RETURNS trigger
+          LANGUAGE plpgsql
+          AS $$
+          BEGIN
+            IF TG_OP = 'DELETE' THEN
+              RAISE EXCEPTION 'Online orders cannot be deleted; use a compensating workflow.'
+                USING ERRCODE = '55000';
+            END IF;
+
+            IF ROW(
+              NEW.id,
+              NEW.order_number,
+              NEW.cart_id,
+              NEW.channel,
+              NEW.subtotal,
+              NEW.discount_total,
+              NEW.delivery_fee,
+              NEW.tax_total,
+              NEW.grand_total,
+              NEW.currency,
+              NEW.customer_name_snapshot,
+              NEW.customer_phone_snapshot,
+              NEW.customer_email_snapshot,
+              NEW.delivery_recipient_name,
+              NEW.delivery_phone,
+              NEW.delivery_address_line_1,
+              NEW.delivery_address_line_2,
+              NEW.delivery_city,
+              NEW.delivery_state,
+              NEW.delivery_postal_code,
+              NEW.delivery_country_code,
+              NEW.delivery_landmark,
+              NEW.customer_note,
+              NEW.checkout_idempotency_key_hash,
+              NEW.created_at
+            ) IS DISTINCT FROM ROW(
+              OLD.id,
+              OLD.order_number,
+              OLD.cart_id,
+              OLD.channel,
+              OLD.subtotal,
+              OLD.discount_total,
+              OLD.delivery_fee,
+              OLD.tax_total,
+              OLD.grand_total,
+              OLD.currency,
+              OLD.customer_name_snapshot,
+              OLD.customer_phone_snapshot,
+              OLD.customer_email_snapshot,
+              OLD.delivery_recipient_name,
+              OLD.delivery_phone,
+              OLD.delivery_address_line_1,
+              OLD.delivery_address_line_2,
+              OLD.delivery_city,
+              OLD.delivery_state,
+              OLD.delivery_postal_code,
+              OLD.delivery_country_code,
+              OLD.delivery_landmark,
+              OLD.customer_note,
+              OLD.checkout_idempotency_key_hash,
+              OLD.created_at
+            ) THEN
+              RAISE EXCEPTION 'Online order purchase snapshots are immutable.'
+                USING ERRCODE = '55000';
+            END IF;
+
+            RETURN NEW;
+          END;
+          $$;
+
+          CREATE TRIGGER orders_protect_snapshot
+            BEFORE UPDATE OR DELETE ON "orders"
+            FOR EACH ROW EXECUTE FUNCTION homart_protect_order_snapshot();
+
+          CREATE OR REPLACE FUNCTION homart_protect_variant_price_history()
+          RETURNS trigger
+          LANGUAGE plpgsql
+          AS $$
+          BEGIN
+            IF TG_OP = 'DELETE' THEN
+              RAISE EXCEPTION 'Variant price history cannot be deleted.'
+                USING ERRCODE = '55000';
+            END IF;
+
+            IF ROW(
+              NEW.id,
+              NEW.variant_id,
+              NEW.amount,
+              NEW.currency,
+              NEW.effective_from,
+              NEW.created_by_user_id,
+              NEW.created_at
+            ) IS DISTINCT FROM ROW(
+              OLD.id,
+              OLD.variant_id,
+              OLD.amount,
+              OLD.currency,
+              OLD.effective_from,
+              OLD.created_by_user_id,
+              OLD.created_at
+            ) THEN
+              RAISE EXCEPTION 'Variant price history is immutable except for closing an open period.'
+                USING ERRCODE = '55000';
+            END IF;
+
+            IF OLD.effective_until IS NOT NULL
+              AND NEW.effective_until IS DISTINCT FROM OLD.effective_until THEN
+              RAISE EXCEPTION 'A closed variant price period cannot be changed.'
+                USING ERRCODE = '55000';
+            END IF;
+
+            RETURN NEW;
+          END;
+          $$;
+
+          CREATE TRIGGER variant_prices_protect_history
+            BEFORE UPDATE OR DELETE ON "variant_prices"
+            FOR EACH ROW EXECUTE FUNCTION homart_protect_variant_price_history();
+          SQL
+          fi
+
+          cat > prisma/migrations/migration_lock.toml <<'TOML'
+          provider = "postgresql"
+          TOML
+
+      - name: Upload SQL preview and migration files
         uses: actions/upload-artifact@v4
         with:
-          name: homart-prisma-schema-preview
-          path: prisma-schema-preview.sql
+          name: homart-reviewed-sql-and-migrations
+          path: |
+            prisma-schema-preview.sql
+            prisma/migrations/migration_lock.toml
+            prisma/migrations/20261130010000_init/migration.sql
+            prisma/migrations/20261130020000_immutable_ledgers/migration.sql
           if-no-files-found: error
           retention-days: 7
+
+      - name: Commit versioned migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prisma/migrations
+          if ! git diff --cached --quiet; then
+            git commit -m "db: add reviewed initial migrations and integrity safeguards"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "Migration files already exist; no changes to commit."
+          fi

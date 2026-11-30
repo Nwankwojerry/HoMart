@@ -1,0 +1,12 @@
+// HoMart PostgreSQL schema.
+// Domain models will be added from the approved database design in the next
+// schema milestone. Do not add temporary/dummy tables to make generation pass.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

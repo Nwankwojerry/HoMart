@@ -97,3 +97,26 @@ Store identity, logo, colours, contact details, policies and domain should be co
 ## License
 
 No license has been selected. All rights are reserved by the repository owner unless and until a license is added.
+
+
+## Synthetic development seed
+
+The database seed creates only clearly synthetic catalogue fixtures (demo brand, demo categories, demo product/SKU, demo price, demo shop location, and inventory). It is idempotent and intentionally does not create customer or staff identities.
+
+Run only against an isolated HoMart development or test database after Prisma client generation:
+
+```bash
+HOMART_SEED_ALLOW=1 HOMART_SEED_TARGET=development NODE_ENV=development npm run db:seed
+```
+
+The script requires the `homart` database, a Neon or local host, explicit seed opt-in, and a development/test target. It refuses production mode and does not contain credentials. Never point it at a live/production database.
+
+## Phase 2 database verification
+
+Run catalog assertions after applying the three initial Phase 2 migrations on a disposable test branch:
+
+```sql
+-- Execute the contents of prisma/tests/schema-integrity.sql
+```
+
+The assertions check the expected table/enum counts, core inventory/cart/price constraints, reservation foreign key, append-only triggers, and immutable order ownership. Migration files are versioned under `prisma/migrations`.

@@ -398,6 +398,8 @@ jobs:
             prisma/migrations/20261130010000_init/migration.sql
             prisma/migrations/20261130020000_immutable_ledgers/migration.sql
             prisma/migrations/20261130030000_order_ownership_integrity/migration.sql
+            prisma/tests/schema-integrity.sql
+            prisma/seed.mjs
           if-no-files-found: error
           retention-days: 7
 

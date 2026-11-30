@@ -590,9 +590,6 @@ CREATE INDEX "stock_reservations_variant_id_location_id_status_idx" ON "stock_re
 CREATE INDEX "stock_reservations_expires_at_status_idx" ON "stock_reservations"("expires_at", "status");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "carts_guest_session_token_hash_key" ON "carts"("guest_session_token_hash");
-
--- CreateIndex
 CREATE INDEX "carts_customer_id_status_updated_at_idx" ON "carts"("customer_id", "status", "updated_at");
 
 -- CreateIndex
@@ -656,7 +653,7 @@ ALTER TABLE "staff_role_assignments" ADD CONSTRAINT "staff_role_assignments_staf
 ALTER TABLE "staff_role_assignments" ADD CONSTRAINT "staff_role_assignments_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "staff_role_assignments" ADD CONSTRAINT "staff_role_assignments_location_id_fkey" FOREIGN KEY ("location_id") REFERENCES "locations"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "staff_role_assignments" ADD CONSTRAINT "staff_role_assignments_location_id_fkey" FOREIGN KEY ("location_id") REFERENCES "locations"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "categories" ADD CONSTRAINT "categories_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "categories"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -710,7 +707,7 @@ ALTER TABLE "stock_movements" ADD CONSTRAINT "stock_movements_variant_id_fkey" F
 ALTER TABLE "stock_movements" ADD CONSTRAINT "stock_movements_location_id_fkey" FOREIGN KEY ("location_id") REFERENCES "locations"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "stock_movements" ADD CONSTRAINT "stock_movements_performed_by_staff_id_fkey" FOREIGN KEY ("performed_by_staff_id") REFERENCES "staff_users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "stock_movements" ADD CONSTRAINT "stock_movements_performed_by_staff_id_fkey" FOREIGN KEY ("performed_by_staff_id") REFERENCES "staff_users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "stock_movements" ADD CONSTRAINT "stock_movements_order_item_id_fkey" FOREIGN KEY ("order_item_id") REFERENCES "order_items"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -722,10 +719,13 @@ ALTER TABLE "stock_reservations" ADD CONSTRAINT "stock_reservations_variant_id_f
 ALTER TABLE "stock_reservations" ADD CONSTRAINT "stock_reservations_location_id_fkey" FOREIGN KEY ("location_id") REFERENCES "locations"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "stock_reservations" ADD CONSTRAINT "stock_reservations_variant_id_location_id_fkey" FOREIGN KEY ("variant_id", "location_id") REFERENCES "inventory"("variant_id", "location_id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "stock_reservations" ADD CONSTRAINT "stock_reservations_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "orders"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "carts" ADD CONSTRAINT "carts_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "customers"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "carts" ADD CONSTRAINT "carts_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "customers"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "cart_items" ADD CONSTRAINT "cart_items_cart_id_fkey" FOREIGN KEY ("cart_id") REFERENCES "carts"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -734,7 +734,7 @@ ALTER TABLE "cart_items" ADD CONSTRAINT "cart_items_cart_id_fkey" FOREIGN KEY ("
 ALTER TABLE "cart_items" ADD CONSTRAINT "cart_items_variant_id_fkey" FOREIGN KEY ("variant_id") REFERENCES "product_variants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "orders" ADD CONSTRAINT "orders_cart_id_fkey" FOREIGN KEY ("cart_id") REFERENCES "carts"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "orders" ADD CONSTRAINT "orders_cart_id_fkey" FOREIGN KEY ("cart_id") REFERENCES "carts"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "orders" ADD CONSTRAINT "orders_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "customers"("id") ON DELETE SET NULL ON UPDATE CASCADE;
@@ -743,7 +743,7 @@ ALTER TABLE "orders" ADD CONSTRAINT "orders_customer_id_fkey" FOREIGN KEY ("cust
 ALTER TABLE "order_items" ADD CONSTRAINT "order_items_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "orders"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "order_items" ADD CONSTRAINT "order_items_variant_id_fkey" FOREIGN KEY ("variant_id") REFERENCES "product_variants"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "order_items" ADD CONSTRAINT "order_items_variant_id_fkey" FOREIGN KEY ("variant_id") REFERENCES "product_variants"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "order_status_history" ADD CONSTRAINT "order_status_history_order_id_fkey" FOREIGN KEY ("order_id") REFERENCES "orders"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -841,7 +841,17 @@ ALTER TABLE "stock_movements"
     )
     OR
     (
-      "source_type" IN ('OPENING_BALANCE', 'ADJUSTMENT')
+      "source_type" = 'OPENING_BALANCE'
+      AND "goods_receipt_item_id" IS NULL
+      AND "order_item_id" IS NULL
+      AND "pos_sale_item_id" IS NULL
+      AND "return_item_id" IS NULL
+      AND "stock_transfer_item_id" IS NULL
+      AND "movement_type" = 'ADJUSTMENT'
+    )
+    OR
+    (
+      "source_type" = 'ADJUSTMENT'
       AND "goods_receipt_item_id" IS NULL
       AND "order_item_id" IS NULL
       AND "pos_sale_item_id" IS NULL
@@ -856,8 +866,20 @@ ALTER TABLE "stock_reservations"
   CHECK ("quantity" > 0);
 
 ALTER TABLE "carts"
-  ADD CONSTRAINT "carts_has_owner_check"
-  CHECK ("customer_id" IS NOT NULL OR "guest_session_token_hash" IS NOT NULL);
+  ADD CONSTRAINT "carts_exactly_one_owner_check"
+  CHECK (
+    ("customer_id" IS NOT NULL AND "guest_session_token_hash" IS NULL)
+    OR
+    ("customer_id" IS NULL AND "guest_session_token_hash" IS NOT NULL)
+  );
+
+CREATE UNIQUE INDEX "carts_one_active_customer_idx"
+  ON "carts" ("customer_id")
+  WHERE "customer_id" IS NOT NULL AND "status" = 'ACTIVE';
+
+CREATE UNIQUE INDEX "carts_one_active_guest_idx"
+  ON "carts" ("guest_session_token_hash")
+  WHERE "guest_session_token_hash" IS NOT NULL AND "status" = 'ACTIVE';
 
 ALTER TABLE "cart_items"
   ADD CONSTRAINT "cart_items_positive_quantity_check"

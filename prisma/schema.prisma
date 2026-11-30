@@ -600,7 +600,7 @@ model Order {
   updatedAt                  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   cart             Cart?              @relation(fields: [cartId], references: [id], onDelete: Restrict)
-  customer         Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customer         Customer?          @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items            OrderItem[]
   statusHistory    OrderStatusHistory[]
   stockReservations StockReservation[]

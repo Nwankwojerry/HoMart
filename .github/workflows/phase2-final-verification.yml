@@ -1,0 +1,38 @@
+name: Phase 2 Final Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Validate migration and seed guards
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Update npm
+        run: npm install --global npm@11.21.3
+      - name: Install dependencies
+        run: npm install
+      - name: Validate Prisma schema and generate client
+        run: |
+          npm run db:validate
+          npm run db:generate
+        env:
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/homart?schema=public
+      - name: Typecheck, lint, unit tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+      - name: Seed safety tests
+        run: npm run db:seed:safety-test
+      - name: Build
+        run: npm run build

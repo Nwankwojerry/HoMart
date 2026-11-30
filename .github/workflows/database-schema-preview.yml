@@ -383,7 +383,6 @@ jobs:
             BEFORE UPDATE OR DELETE ON "variant_prices"
             FOR EACH ROW EXECUTE FUNCTION homart_protect_variant_price_history();
           SQL
-          fi
 
           cat > prisma/migrations/migration_lock.toml <<'TOML'
           provider = "postgresql"

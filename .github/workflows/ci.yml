@@ -57,5 +57,8 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Verify seed safety guard
+        run: npm run db:seed:safety-test
+
       - name: Production build
         run: npm run build

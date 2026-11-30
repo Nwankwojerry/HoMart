@@ -151,47 +151,17 @@ jobs:
               )
               OR
               (
-                "source_type" = 'GOODS_RECEIPT_ITEM'
-                AND "goods_receipt_item_id" IS NOT NULL
-                AND "order_item_id" IS NULL
-                AND "pos_sale_item_id" IS NULL
-                AND "return_item_id" IS NULL
-                AND "stock_transfer_item_id" IS NULL
-                AND "movement_type" = 'RECEIPT'
-              )
-              OR
-              (
-                "source_type" = 'POS_SALE_ITEM'
-                AND "pos_sale_item_id" IS NOT NULL
-                AND "goods_receipt_item_id" IS NULL
-                AND "order_item_id" IS NULL
-                AND "return_item_id" IS NULL
-                AND "stock_transfer_item_id" IS NULL
-                AND "movement_type" = 'POS_SALE'
-              )
-              OR
-              (
-                "source_type" = 'RETURN_ITEM'
-                AND "return_item_id" IS NOT NULL
-                AND "goods_receipt_item_id" IS NULL
-                AND "order_item_id" IS NULL
-                AND "pos_sale_item_id" IS NULL
-                AND "stock_transfer_item_id" IS NULL
-                AND "movement_type" = 'CUSTOMER_RETURN'
-              )
-              OR
-              (
-                "source_type" = 'STOCK_TRANSFER_ITEM'
-                AND "stock_transfer_item_id" IS NOT NULL
+                "source_type" = 'OPENING_BALANCE'
                 AND "goods_receipt_item_id" IS NULL
                 AND "order_item_id" IS NULL
                 AND "pos_sale_item_id" IS NULL
                 AND "return_item_id" IS NULL
-                AND "movement_type" IN ('TRANSFER_OUT', 'TRANSFER_IN', 'TRANSFER_DAMAGE')
+                AND "stock_transfer_item_id" IS NULL
+                AND "movement_type" = 'ADJUSTMENT'
               )
               OR
               (
-                "source_type" IN ('OPENING_BALANCE', 'ADJUSTMENT')
+                "source_type" = 'ADJUSTMENT'
                 AND "goods_receipt_item_id" IS NULL
                 AND "order_item_id" IS NULL
                 AND "pos_sale_item_id" IS NULL
@@ -267,7 +237,6 @@ jobs:
             ADD CONSTRAINT "order_status_history_new_status_not_empty_check"
             CHECK (length(btrim("new_status")) > 0);
           SQL
-          fi
 
           cat > "$IMMUTABLE_DIR/migration.sql" <<'SQL'
           -- Protect purchase-time snapshots and append-only financial/stock histories.

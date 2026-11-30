@@ -400,6 +400,7 @@ jobs:
             prisma/migrations/20261130030000_order_ownership_integrity/migration.sql
             prisma/tests/schema-integrity.sql
             prisma/seed.mjs
+            prisma/seed.sql
           if-no-files-found: error
           retention-days: 7
 

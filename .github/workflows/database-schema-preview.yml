@@ -55,9 +55,8 @@ jobs:
           IMMUTABLE_DIR="prisma/migrations/20261130020000_immutable_ledgers"
           mkdir -p "$INIT_DIR" "$IMMUTABLE_DIR"
 
-          if [ ! -f "$INIT_DIR/migration.sql" ]; then
-            cp prisma-schema-preview.sql "$INIT_DIR/migration.sql"
-            cat >> "$INIT_DIR/migration.sql" <<'SQL'
+          cp prisma-schema-preview.sql "$INIT_DIR/migration.sql"
+          cat >> "$INIT_DIR/migration.sql" <<'SQL'
 
           -- PostgreSQL integrity safeguards not currently expressible in Prisma Schema Language.
           CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -152,6 +151,46 @@ jobs:
               )
               OR
               (
+                "source_type" = 'GOODS_RECEIPT_ITEM'
+                AND "goods_receipt_item_id" IS NOT NULL
+                AND "order_item_id" IS NULL
+                AND "pos_sale_item_id" IS NULL
+                AND "return_item_id" IS NULL
+                AND "stock_transfer_item_id" IS NULL
+                AND "movement_type" = 'RECEIPT'
+              )
+              OR
+              (
+                "source_type" = 'POS_SALE_ITEM'
+                AND "pos_sale_item_id" IS NOT NULL
+                AND "goods_receipt_item_id" IS NULL
+                AND "order_item_id" IS NULL
+                AND "return_item_id" IS NULL
+                AND "stock_transfer_item_id" IS NULL
+                AND "movement_type" = 'POS_SALE'
+              )
+              OR
+              (
+                "source_type" = 'RETURN_ITEM'
+                AND "return_item_id" IS NOT NULL
+                AND "goods_receipt_item_id" IS NULL
+                AND "order_item_id" IS NULL
+                AND "pos_sale_item_id" IS NULL
+                AND "stock_transfer_item_id" IS NULL
+                AND "movement_type" = 'CUSTOMER_RETURN'
+              )
+              OR
+              (
+                "source_type" = 'STOCK_TRANSFER_ITEM'
+                AND "stock_transfer_item_id" IS NOT NULL
+                AND "goods_receipt_item_id" IS NULL
+                AND "order_item_id" IS NULL
+                AND "pos_sale_item_id" IS NULL
+                AND "return_item_id" IS NULL
+                AND "movement_type" IN ('TRANSFER_OUT', 'TRANSFER_IN', 'TRANSFER_DAMAGE')
+              )
+              OR
+              (
                 "source_type" IN ('OPENING_BALANCE', 'ADJUSTMENT')
                 AND "goods_receipt_item_id" IS NULL
                 AND "order_item_id" IS NULL
@@ -167,8 +206,20 @@ jobs:
             CHECK ("quantity" > 0);
 
           ALTER TABLE "carts"
-            ADD CONSTRAINT "carts_has_owner_check"
-            CHECK ("customer_id" IS NOT NULL OR "guest_session_token_hash" IS NOT NULL);
+            ADD CONSTRAINT "carts_exactly_one_owner_check"
+            CHECK (
+              ("customer_id" IS NOT NULL AND "guest_session_token_hash" IS NULL)
+              OR
+              ("customer_id" IS NULL AND "guest_session_token_hash" IS NOT NULL)
+            );
+
+          CREATE UNIQUE INDEX "carts_one_active_customer_idx"
+            ON "carts" ("customer_id")
+            WHERE "customer_id" IS NOT NULL AND "status" = 'ACTIVE';
+
+          CREATE UNIQUE INDEX "carts_one_active_guest_idx"
+            ON "carts" ("guest_session_token_hash")
+            WHERE "guest_session_token_hash" IS NOT NULL AND "status" = 'ACTIVE';
 
           ALTER TABLE "cart_items"
             ADD CONSTRAINT "cart_items_positive_quantity_check"
@@ -218,8 +269,7 @@ jobs:
           SQL
           fi
 
-          if [ ! -f "$IMMUTABLE_DIR/migration.sql" ]; then
-            cat > "$IMMUTABLE_DIR/migration.sql" <<'SQL'
+          cat > "$IMMUTABLE_DIR/migration.sql" <<'SQL'
           -- Protect purchase-time snapshots and append-only financial/stock histories.
           CREATE OR REPLACE FUNCTION homart_reject_append_only_mutation()
           RETURNS trigger

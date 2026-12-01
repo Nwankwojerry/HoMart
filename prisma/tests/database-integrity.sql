@@ -252,3 +252,19 @@ BEGIN
   END LOOP;
 END
 $homart_integrity$;
+
+-- Return the full assertion report and explicit fixture cleanup counts.
+SELECT test_name,passed,expected_sqlstate,actual_sqlstate
+FROM pg_temp.homart_integrity_test_results
+ORDER BY test_name;
+
+SELECT
+  (SELECT count(*) FROM customers WHERE id LIKE '81000000-%') AS leftover_test_customers,
+  (SELECT count(*) FROM orders WHERE id LIKE '87000000-%') AS leftover_test_orders,
+  (SELECT count(*) FROM order_items WHERE id LIKE '89000000-%') AS leftover_test_order_items,
+  (SELECT count(*) FROM order_status_history WHERE id LIKE '8a000000-%') AS leftover_test_status_history,
+  (SELECT count(*) FROM stock_movements WHERE id LIKE '8c000000-%') AS leftover_test_stock_movements,
+  (SELECT count(*) FROM stock_reservations WHERE id LIKE '8b000000-%') AS leftover_test_reservations,
+  (SELECT count(*) FROM product_barcodes WHERE id LIKE '8d000000-%') AS leftover_test_barcodes,
+  (SELECT count(*) FROM customer_addresses WHERE id LIKE '8e000000-%') AS leftover_test_addresses,
+  (SELECT count(*) FROM carts WHERE id LIKE '8f000000-%') AS leftover_test_carts;

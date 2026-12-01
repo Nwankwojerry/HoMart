@@ -119,16 +119,15 @@ BEGIN
       '40000000-0000-4000-8000-000000000001',
       '50000000-0000-4000-8000-000000000001',
       'ADJUSTMENT',1,'ADJUSTMENT','Integrity test fixture',now()
-    ), (
+    );
+    INSERT INTO stock_movements (
+      id,variant_id,location_id,movement_type,quantity_change,source_type,order_item_id,created_at
+    ) VALUES (
       '8c000000-0000-4000-8000-000000000002',
       '40000000-0000-4000-8000-000000000001',
       '50000000-0000-4000-8000-000000000001',
-      'ONLINE_SALE',-1,'ORDER_ITEM',NULL,now()
+      'ONLINE_SALE',-1,'ORDER_ITEM','89000000-0000-4000-8000-000000000001',now()
     );
-
-    UPDATE stock_movements
-      SET order_item_id='89000000-0000-4000-8000-000000000001'
-      WHERE id='8c000000-0000-4000-8000-000000000002';
 
     INSERT INTO stock_reservations (
       id,variant_id,location_id,order_id,quantity,status,created_at,updated_at

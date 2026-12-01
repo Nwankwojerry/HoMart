@@ -82,15 +82,15 @@ BEGIN
       '81000000-0000-4000-8000-000000000001',
       '81000000-0000-4000-8000-000000000002'
     )
-  ) OR EXISTS (SELECT 1 FROM orders WHERE id LIKE '87000000-%')
-    OR EXISTS (SELECT 1 FROM product_variants WHERE id LIKE '84000000-%')
-    OR EXISTS (SELECT 1 FROM order_items WHERE id LIKE '89000000-%')
-    OR EXISTS (SELECT 1 FROM order_status_history WHERE id LIKE '8a000000-%')
-    OR EXISTS (SELECT 1 FROM stock_reservations WHERE id LIKE '8b000000-%')
-    OR EXISTS (SELECT 1 FROM stock_movements WHERE id LIKE '8c000000-%')
-    OR EXISTS (SELECT 1 FROM product_barcodes WHERE id LIKE '8d000000-%')
-    OR EXISTS (SELECT 1 FROM customer_addresses WHERE id LIKE '8e000000-%')
-    OR EXISTS (SELECT 1 FROM carts WHERE id LIKE '8f000000-%')
+  ) OR EXISTS (SELECT 1 FROM orders WHERE id::text LIKE '87000000-%')
+    OR EXISTS (SELECT 1 FROM product_variants WHERE id::text LIKE '84000000-%')
+    OR EXISTS (SELECT 1 FROM order_items WHERE id::text LIKE '89000000-%')
+    OR EXISTS (SELECT 1 FROM order_status_history WHERE id::text LIKE '8a000000-%')
+    OR EXISTS (SELECT 1 FROM stock_reservations WHERE id::text LIKE '8b000000-%')
+    OR EXISTS (SELECT 1 FROM stock_movements WHERE id::text LIKE '8c000000-%')
+    OR EXISTS (SELECT 1 FROM product_barcodes WHERE id::text LIKE '8d000000-%')
+    OR EXISTS (SELECT 1 FROM customer_addresses WHERE id::text LIKE '8e000000-%')
+    OR EXISTS (SELECT 1 FROM carts WHERE id::text LIKE '8f000000-%')
   THEN
     RAISE EXCEPTION 'Integrity test fixture collision: inspect and recover the isolated test branch before rerunning.'
       USING ERRCODE='PZ010';
@@ -229,16 +229,16 @@ BEGIN
   -- Verify fixture rollback including rows that cannot safely be deleted
   -- because immutable-ledger triggers are active.
   v_cleanup_pass :=
-    NOT EXISTS (SELECT 1 FROM customers WHERE id LIKE '81000000-%')
-    AND NOT EXISTS (SELECT 1 FROM orders WHERE id LIKE '87000000-%')
-    AND NOT EXISTS (SELECT 1 FROM product_variants WHERE id LIKE '84000000-%')
-    AND NOT EXISTS (SELECT 1 FROM order_items WHERE id LIKE '89000000-%')
-    AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE id LIKE '8a000000-%')
-    AND NOT EXISTS (SELECT 1 FROM stock_reservations WHERE id LIKE '8b000000-%')
-    AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE id LIKE '8c000000-%')
-    AND NOT EXISTS (SELECT 1 FROM product_barcodes WHERE id LIKE '8d000000-%')
-    AND NOT EXISTS (SELECT 1 FROM customer_addresses WHERE id LIKE '8e000000-%')
-    AND NOT EXISTS (SELECT 1 FROM carts WHERE id LIKE '8f000000-%');
+    NOT EXISTS (SELECT 1 FROM customers WHERE id::text LIKE '81000000-%')
+    AND NOT EXISTS (SELECT 1 FROM orders WHERE id::text LIKE '87000000-%')
+    AND NOT EXISTS (SELECT 1 FROM product_variants WHERE id::text LIKE '84000000-%')
+    AND NOT EXISTS (SELECT 1 FROM order_items WHERE id::text LIKE '89000000-%')
+    AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE id::text LIKE '8a000000-%')
+    AND NOT EXISTS (SELECT 1 FROM stock_reservations WHERE id::text LIKE '8b000000-%')
+    AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE id::text LIKE '8c000000-%')
+    AND NOT EXISTS (SELECT 1 FROM product_barcodes WHERE id::text LIKE '8d000000-%')
+    AND NOT EXISTS (SELECT 1 FROM customer_addresses WHERE id::text LIKE '8e000000-%')
+    AND NOT EXISTS (SELECT 1 FROM carts WHERE id::text LIKE '8f000000-%');
 
   v_names := array_append(v_names,'all test fixtures and successful mutations rolled back');
   v_expected := array_append(v_expected,'00000');
@@ -259,12 +259,12 @@ FROM pg_temp.homart_integrity_test_results
 ORDER BY test_name;
 
 SELECT
-  (SELECT count(*) FROM customers WHERE id LIKE '81000000-%') AS leftover_test_customers,
-  (SELECT count(*) FROM orders WHERE id LIKE '87000000-%') AS leftover_test_orders,
-  (SELECT count(*) FROM order_items WHERE id LIKE '89000000-%') AS leftover_test_order_items,
-  (SELECT count(*) FROM order_status_history WHERE id LIKE '8a000000-%') AS leftover_test_status_history,
-  (SELECT count(*) FROM stock_movements WHERE id LIKE '8c000000-%') AS leftover_test_stock_movements,
-  (SELECT count(*) FROM stock_reservations WHERE id LIKE '8b000000-%') AS leftover_test_reservations,
-  (SELECT count(*) FROM product_barcodes WHERE id LIKE '8d000000-%') AS leftover_test_barcodes,
-  (SELECT count(*) FROM customer_addresses WHERE id LIKE '8e000000-%') AS leftover_test_addresses,
-  (SELECT count(*) FROM carts WHERE id LIKE '8f000000-%') AS leftover_test_carts;
+  (SELECT count(*) FROM customers WHERE id::text LIKE '81000000-%') AS leftover_test_customers,
+  (SELECT count(*) FROM orders WHERE id::text LIKE '87000000-%') AS leftover_test_orders,
+  (SELECT count(*) FROM order_items WHERE id::text LIKE '89000000-%') AS leftover_test_order_items,
+  (SELECT count(*) FROM order_status_history WHERE id::text LIKE '8a000000-%') AS leftover_test_status_history,
+  (SELECT count(*) FROM stock_movements WHERE id::text LIKE '8c000000-%') AS leftover_test_stock_movements,
+  (SELECT count(*) FROM stock_reservations WHERE id::text LIKE '8b000000-%') AS leftover_test_reservations,
+  (SELECT count(*) FROM product_barcodes WHERE id::text LIKE '8d000000-%') AS leftover_test_barcodes,
+  (SELECT count(*) FROM customer_addresses WHERE id::text LIKE '8e000000-%') AS leftover_test_addresses,
+  (SELECT count(*) FROM carts WHERE id::text LIKE '8f000000-%') AS leftover_test_carts;

@@ -8,6 +8,12 @@ on:
       - "prisma/schema.prisma"
       - "prisma.config.ts"
       - ".github/workflows/database-schema-preview.yml"
+      - "prisma/migrations/**"
+      - "prisma/tests/**"
+      - "prisma/seed.mjs"
+      - "prisma/seed-safety.mjs"
+      - "prisma/seed-safety.d.mts"
+      - "prisma/seed.sql"
 
 permissions:
   contents: write
@@ -399,7 +405,11 @@ jobs:
             prisma/migrations/20261130020000_immutable_ledgers/migration.sql
             prisma/migrations/20261130030000_order_ownership_integrity/migration.sql
             prisma/tests/schema-integrity.sql
+            prisma/tests/database-integrity.sql
+            tests/seed-safety.test.ts
             prisma/seed.mjs
+            prisma/seed-safety.mjs
+            prisma/seed-safety.d.mts
             prisma/seed.sql
           if-no-files-found: error
           retention-days: 7

@@ -35,4 +35,59 @@ INSERT INTO inventory (id,variant_id,location_id,quantity_on_hand,quantity_reser
 VALUES ('70000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','50000000-0000-4000-8000-000000000001',25.000,0.000,now())
 ON CONFLICT (variant_id,location_id) DO UPDATE SET quantity_on_hand=25.000,quantity_reserved=0.000,updated_at=now();
 
+-- Candidate system roles and permission catalogue from the approved security plan.
+-- Names/keys are seeded for development reference only. No role-permission mapping
+-- or staff assignment is seeded because the final permission matrix is not approved.
+INSERT INTO roles (id,name,description,is_system_role,created_at,updated_at)
+VALUES
+('11000000-0000-4000-8000-000000000001','Super Admin','Candidate system role; final assignment controls require approval',true,now(),now()),
+('11000000-0000-4000-8000-000000000002','Store Manager','Candidate system role for overall store operations',true,now(),now()),
+('11000000-0000-4000-8000-000000000003','Inventory Manager','Candidate system role for inventory operations',true,now(),now()),
+('11000000-0000-4000-8000-000000000004','Order Manager','Candidate system role for order processing and fulfilment',true,now(),now()),
+('11000000-0000-4000-8000-000000000005','Cashier','Candidate system role for POS sales',true,now(),now()),
+('11000000-0000-4000-8000-000000000006','Customer Support','Candidate system role for permitted customer support',true,now(),now()),
+('11000000-0000-4000-8000-000000000007','Marketing Manager','Candidate system role for promotions and merchandising',true,now(),now()),
+('11000000-0000-4000-8000-000000000008','Finance Staff','Candidate system role for financial operations',true,now(),now())
+ON CONFLICT (name) DO UPDATE SET description=EXCLUDED.description,is_system_role=true,updated_at=now();
+
+INSERT INTO permissions (id,key,description,module,created_at)
+VALUES
+('12000000-0000-4000-8000-000000000001','dashboard.view','View the operations dashboard','dashboard',now()),
+('12000000-0000-4000-8000-000000000002','products.view','View catalogue products','products',now()),
+('12000000-0000-4000-8000-000000000003','products.create','Create catalogue products','products',now()),
+('12000000-0000-4000-8000-000000000004','products.update','Update catalogue products','products',now()),
+('12000000-0000-4000-8000-000000000005','products.archive','Archive catalogue products','products',now()),
+('12000000-0000-4000-8000-000000000006','prices.view_cost','View cost-price data','prices',now()),
+('12000000-0000-4000-8000-000000000007','prices.update','Update selling prices','prices',now()),
+('12000000-0000-4000-8000-000000000008','inventory.view','View inventory','inventory',now()),
+('12000000-0000-4000-8000-000000000009','inventory.receive','Receive inventory','inventory',now()),
+('12000000-0000-4000-8000-000000000010','inventory.adjust','Adjust inventory','inventory',now()),
+('12000000-0000-4000-8000-000000000011','inventory.transfer','Transfer inventory','inventory',now()),
+('12000000-0000-4000-8000-000000000012','orders.view','View online orders','orders',now()),
+('12000000-0000-4000-8000-000000000013','orders.update_status','Update order status','orders',now()),
+('12000000-0000-4000-8000-000000000014','orders.cancel','Cancel online orders','orders',now()),
+('12000000-0000-4000-8000-000000000015','payments.view','View payment records','payments',now()),
+('12000000-0000-4000-8000-000000000016','refunds.request','Request refunds','refunds',now()),
+('12000000-0000-4000-8000-000000000017','refunds.approve','Approve refunds','refunds',now()),
+('12000000-0000-4000-8000-000000000018','refunds.process','Process refunds','refunds',now()),
+('12000000-0000-4000-8000-000000000019','pos.access','Access POS','pos',now()),
+('12000000-0000-4000-8000-000000000020','pos.sell','Complete POS sales','pos',now()),
+('12000000-0000-4000-8000-000000000021','pos.discount','Apply permitted POS discounts','pos',now()),
+('12000000-0000-4000-8000-000000000022','pos.void','Void POS sales','pos',now()),
+('12000000-0000-4000-8000-000000000023','pos.session.close','Close cashier sessions','pos',now()),
+('12000000-0000-4000-8000-000000000024','customers.view','View permitted customer profiles','customers',now()),
+('12000000-0000-4000-8000-000000000025','customers.update','Update permitted customer profiles','customers',now()),
+('12000000-0000-4000-8000-000000000026','promotions.manage','Manage promotions','promotions',now()),
+('12000000-0000-4000-8000-000000000027','reports.sales.view','View sales reports','reports',now()),
+('12000000-0000-4000-8000-000000000028','reports.financial.view','View financial reports','reports',now()),
+('12000000-0000-4000-8000-000000000029','reports.export','Export reports','reports',now()),
+('12000000-0000-4000-8000-000000000030','staff.view','View staff profiles','staff',now()),
+('12000000-0000-4000-8000-000000000031','staff.invite','Invite staff','staff',now()),
+('12000000-0000-4000-8000-000000000032','staff.assign_roles','Assign staff roles','staff',now()),
+('12000000-0000-4000-8000-000000000033','staff.deactivate','Deactivate staff accounts','staff',now()),
+('12000000-0000-4000-8000-000000000034','settings.view','View system settings','settings',now()),
+('12000000-0000-4000-8000-000000000035','settings.manage','Manage system settings','settings',now()),
+('12000000-0000-4000-8000-000000000036','audit.view','View audit records','audit',now())
+ON CONFLICT (key) DO UPDATE SET description=EXCLUDED.description,module=EXCLUDED.module;
+
 COMMIT;

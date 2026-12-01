@@ -253,7 +253,7 @@ BEGIN
 END
 $homart_integrity$;
 
--- Return the full assertion report and explicit fixture cleanup counts.
+-- Report query follows the harness body.
 SELECT test_name,passed,expected_sqlstate,actual_sqlstate
 FROM pg_temp.homart_integrity_test_results
 ORDER BY test_name;

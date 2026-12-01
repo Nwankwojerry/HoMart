@@ -1,32 +1,37 @@
--- HoMart database integrity verification harness.
--- Safe to rerun on an isolated HoMart development/test branch.
--- Every fixture is created in a nested subtransaction and rolled back with
--- a deliberate test-only SQLSTATE. Expected database errors are matched by
--- exact SQLSTATE; unexpected errors are reported as failures.
--- No production or parent-branch assumptions are made here.
+-- HoMart PostgreSQL integrity verification harness.
+-- Run only on an isolated HoMart development/test branch with the synthetic
+-- seed already applied. Uses unique fixture identifiers and aborts before
+-- writing if any fixture identifiers already exist.
+-- Expected SQLSTATEs are captured per test so one correct constraint failure
+-- does not abort the suite. All fixture writes and successful mutation probes
+-- are rolled back in a nested subtransaction. No cleanup DELETEs are required.
 
 DROP TABLE IF EXISTS pg_temp.homart_integrity_test_results;
 DROP TABLE IF EXISTS pg_temp.homart_integrity_test_cases;
+
 CREATE TEMP TABLE homart_integrity_test_results (
   test_name text PRIMARY KEY,
   passed boolean NOT NULL,
   expected_sqlstate text NOT NULL,
   actual_sqlstate text NOT NULL
 ) ON COMMIT PRESERVE ROWS;
+
 CREATE TEMP TABLE homart_integrity_test_cases (
   test_name text PRIMARY KEY,
   statement text NOT NULL,
   expected_sqlstate text NOT NULL
 ) ON COMMIT PRESERVE ROWS;
+
 INSERT INTO pg_temp.homart_integrity_test_cases (test_name,statement,expected_sqlstate)
 VALUES
 ('inventory rejects negative on-hand quantity','UPDATE inventory SET quantity_on_hand=-1 WHERE variant_id=''40000000-0000-4000-8000-000000000001'' AND location_id=''50000000-0000-4000-8000-000000000001''','23514'),
+('inventory rejects negative reserved quantity','UPDATE inventory SET quantity_reserved=-1 WHERE variant_id=''40000000-0000-4000-8000-000000000001'' AND location_id=''50000000-0000-4000-8000-000000000001''','23514'),
 ('inventory rejects reserved quantity above on-hand','UPDATE inventory SET quantity_reserved=26 WHERE variant_id=''40000000-0000-4000-8000-000000000001'' AND location_id=''50000000-0000-4000-8000-000000000001''','23514'),
 ('inventory enforces unique variant/location pair','INSERT INTO inventory (id,variant_id,location_id,quantity_on_hand,quantity_reserved,updated_at) VALUES (''70000000-0000-4000-8000-000000000002'',''40000000-0000-4000-8000-000000000001'',''50000000-0000-4000-8000-000000000001'',1,0,now())','23505'),
 ('stock reservation quantity must be positive','INSERT INTO stock_reservations (id,variant_id,location_id,order_id,quantity,status,created_at,updated_at) VALUES (''8b000000-0000-4000-8000-000000000002'',''40000000-0000-4000-8000-000000000001'',''50000000-0000-4000-8000-000000000001'',''87000000-0000-4000-8000-000000000001'',0,''ACTIVE'',now(),now())','23514'),
 ('stock reservation must reference matching inventory','INSERT INTO stock_reservations (id,variant_id,location_id,order_id,quantity,status,created_at,updated_at) VALUES (''8b000000-0000-4000-8000-000000000003'',''84000000-0000-4000-8000-000000000001'',''50000000-0000-4000-8000-000000000001'',''87000000-0000-4000-8000-000000000001'',1,''ACTIVE'',now(),now())','23503'),
 ('stock movement rejects zero quantity','INSERT INTO stock_movements (id,variant_id,location_id,movement_type,quantity_change,source_type,created_at) VALUES (''8c000000-0000-4000-8000-000000000003'',''40000000-0000-4000-8000-000000000001'',''50000000-0000-4000-8000-000000000001'',''ADJUSTMENT'',0,''ADJUSTMENT'',now())','23514'),
-('stock movement enforces direction','INSERT INTO stock_movements (id,variant_id,location_id,movement_type,quantity_change,source_type,created_at) VALUES (''8c000000-0000-4000-8000-000000000004'',''40000000-0000-4000-8000-000000000001'',''50000000-0000-4000-8000-000000000001'',''DAMAGE'',1,''ADJUSTMENT'',now())','23514'),
+('stock movement enforces negative direction for damage','INSERT INTO stock_movements (id,variant_id,location_id,movement_type,quantity_change,source_type,created_at) VALUES (''8c000000-0000-4000-8000-000000000004'',''40000000-0000-4000-8000-000000000001'',''50000000-0000-4000-8000-000000000001'',''DAMAGE'',1,''ADJUSTMENT'',now())','23514'),
 ('stock movement enforces source shape','INSERT INTO stock_movements (id,variant_id,location_id,movement_type,quantity_change,source_type,created_at) VALUES (''8c000000-0000-4000-8000-000000000005'',''40000000-0000-4000-8000-000000000001'',''50000000-0000-4000-8000-000000000001'',''ONLINE_SALE'',-1,''ORDER_ITEM'',now())','23514'),
 ('stock movements reject updates','UPDATE stock_movements SET reason=''tampered'' WHERE id=''8c000000-0000-4000-8000-000000000001''','55000'),
 ('stock movements reject deletes','DELETE FROM stock_movements WHERE id=''8c000000-0000-4000-8000-000000000001''','55000'),
@@ -62,17 +67,38 @@ DO $homart_integrity$
 DECLARE
   v_case record;
   v_actual_state text;
+  v_rows bigint;
   v_names text[] := ARRAY[]::text[];
   v_expected text[] := ARRAY[]::text[];
   v_actual text[] := ARRAY[]::text[];
   v_passed boolean[] := ARRAY[]::boolean[];
-  v_pass boolean;
-  v_close_period_pass boolean := false;
+  v_cleanup_pass boolean;
+  v_price_close_pass boolean := false;
   i integer;
 BEGIN
-  -- All fixture writes and mutation probes run in this nested subtransaction.
-  -- The deliberate PZ002 exception rolls every fixture and successful mutation
-  -- back, while PL/pgSQL result arrays remain available to report afterward.
+  -- Refuse to collide with any fixture left by a prior unexpected interruption.
+  IF EXISTS (
+    SELECT 1 FROM customers WHERE id IN (
+      '81000000-0000-4000-8000-000000000001',
+      '81000000-0000-4000-8000-000000000002'
+    )
+  ) OR EXISTS (SELECT 1 FROM orders WHERE id LIKE '87000000-%')
+    OR EXISTS (SELECT 1 FROM product_variants WHERE id LIKE '84000000-%')
+    OR EXISTS (SELECT 1 FROM order_items WHERE id LIKE '89000000-%')
+    OR EXISTS (SELECT 1 FROM order_status_history WHERE id LIKE '8a000000-%')
+    OR EXISTS (SELECT 1 FROM stock_reservations WHERE id LIKE '8b000000-%')
+    OR EXISTS (SELECT 1 FROM stock_movements WHERE id LIKE '8c000000-%')
+    OR EXISTS (SELECT 1 FROM product_barcodes WHERE id LIKE '8d000000-%')
+    OR EXISTS (SELECT 1 FROM customer_addresses WHERE id LIKE '8e000000-%')
+    OR EXISTS (SELECT 1 FROM carts WHERE id LIKE '8f000000-%')
+  THEN
+    RAISE EXCEPTION 'Integrity test fixture collision: inspect and recover the isolated test branch before rerunning.'
+      USING ERRCODE='PZ010';
+  END IF;
+
+  -- This nested block is a rollback boundary. Expected errors are caught
+  -- individually; the final PZ002 always rolls back fixtures and successful
+  -- updates/inserts while PL/pgSQL arrays remain available after the rollback.
   BEGIN
     INSERT INTO customers (id,first_name,last_name,updated_at)
     VALUES
@@ -120,6 +146,7 @@ BEGIN
       '50000000-0000-4000-8000-000000000001',
       'ADJUSTMENT',1,'ADJUSTMENT','Integrity test fixture',now()
     );
+
     INSERT INTO stock_movements (
       id,variant_id,location_id,movement_type,quantity_change,source_type,order_item_id,created_at
     ) VALUES (
@@ -161,8 +188,14 @@ BEGIN
       ORDER BY test_name
     LOOP
       v_actual_state := '00000';
+      v_rows := NULL;
+
       BEGIN
         EXECUTE v_case.statement;
+        GET DIAGNOSTICS v_rows = ROW_COUNT;
+        IF v_case.expected_sqlstate='00000' AND COALESCE(v_rows,0)=0 THEN
+          v_actual_state := 'PZ003';
+        END IF;
       EXCEPTION WHEN OTHERS THEN
         GET STACKED DIAGNOSTICS v_actual_state = RETURNED_SQLSTATE;
       END;
@@ -170,58 +203,47 @@ BEGIN
       v_names := array_append(v_names,v_case.test_name);
       v_expected := array_append(v_expected,v_case.expected_sqlstate);
       v_actual := array_append(v_actual,v_actual_state);
-      v_passed := array_append(v_passed,v_actual_state = v_case.expected_sqlstate);
+      v_passed := array_append(v_passed,v_actual_state=v_case.expected_sqlstate);
     END LOOP;
 
-    -- Prove that an open price period may be closed, but roll the change back.
-    BEGIN
-      UPDATE variant_prices
-        SET effective_until='2026-12-01T00:00:00Z'
-        WHERE id='60000000-0000-4000-8000-000000000001'
-          AND effective_until IS NULL;
-      IF NOT FOUND THEN
-        v_close_period_pass := false;
-      ELSE
-        RAISE EXCEPTION 'Intentional rollback after valid price-period close'
-          USING ERRCODE='PZ001';
-      END IF;
-    EXCEPTION WHEN SQLSTATE 'PZ001' THEN
-      v_close_period_pass := EXISTS (
-        SELECT 1 FROM variant_prices
-        WHERE id='60000000-0000-4000-8000-000000000001'
-          AND effective_until IS NULL
-      );
-    END;
+    -- Closing an open period is permitted. The rollback boundary below
+    -- restores it, so the test does not alter the synthetic seed.
+    UPDATE variant_prices
+      SET effective_until='2026-12-01T00:00:00Z'
+      WHERE id='60000000-0000-4000-8000-000000000001'
+        AND effective_until IS NULL;
+    GET DIAGNOSTICS v_rows = ROW_COUNT;
+    v_price_close_pass := COALESCE(v_rows,0)=1;
 
     v_names := array_append(v_names,'open variant price period can be closed');
     v_expected := array_append(v_expected,'00000');
-    v_actual := array_append(v_actual,CASE WHEN v_close_period_pass THEN '00000' ELSE 'PZ000' END);
-    v_passed := array_append(v_passed,v_close_period_pass);
+    v_actual := array_append(v_actual,CASE WHEN v_price_close_pass THEN '00000' ELSE 'PZ003' END);
+    v_passed := array_append(v_passed,v_price_close_pass);
 
-    -- Force rollback of all test fixtures; no order/customer/ledger fixture
-    -- survives because cleanup-by-delete would itself violate immutability.
-    RAISE EXCEPTION 'Intentional rollback of all integrity test fixtures'
+    RAISE EXCEPTION 'Intentional rollback of all integrity test fixtures and successful probes'
       USING ERRCODE='PZ002';
   EXCEPTION WHEN SQLSTATE 'PZ002' THEN
     NULL;
   END;
 
-  v_pass := NOT EXISTS (
-    SELECT 1 FROM customers
-    WHERE id IN (
-      '81000000-0000-4000-8000-000000000001',
-      '81000000-0000-4000-8000-000000000002'
-    )
-  )
-  AND NOT EXISTS (SELECT 1 FROM orders WHERE id='87000000-0000-4000-8000-000000000001')
-  AND NOT EXISTS (SELECT 1 FROM product_variants WHERE id='84000000-0000-4000-8000-000000000001')
-  AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE id LIKE '8c000000-%')
-  AND NOT EXISTS (SELECT 1 FROM stock_reservations WHERE id LIKE '8b000000-%');
+  -- Verify fixture rollback including rows that cannot safely be deleted
+  -- because immutable-ledger triggers are active.
+  v_cleanup_pass :=
+    NOT EXISTS (SELECT 1 FROM customers WHERE id LIKE '81000000-%')
+    AND NOT EXISTS (SELECT 1 FROM orders WHERE id LIKE '87000000-%')
+    AND NOT EXISTS (SELECT 1 FROM product_variants WHERE id LIKE '84000000-%')
+    AND NOT EXISTS (SELECT 1 FROM order_items WHERE id LIKE '89000000-%')
+    AND NOT EXISTS (SELECT 1 FROM order_status_history WHERE id LIKE '8a000000-%')
+    AND NOT EXISTS (SELECT 1 FROM stock_reservations WHERE id LIKE '8b000000-%')
+    AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE id LIKE '8c000000-%')
+    AND NOT EXISTS (SELECT 1 FROM product_barcodes WHERE id LIKE '8d000000-%')
+    AND NOT EXISTS (SELECT 1 FROM customer_addresses WHERE id LIKE '8e000000-%')
+    AND NOT EXISTS (SELECT 1 FROM carts WHERE id LIKE '8f000000-%');
 
   v_names := array_append(v_names,'all test fixtures and successful mutations rolled back');
   v_expected := array_append(v_expected,'00000');
-  v_actual := array_append(v_actual,CASE WHEN v_pass THEN '00000' ELSE 'PZ000' END);
-  v_passed := array_append(v_passed,v_pass);
+  v_actual := array_append(v_actual,CASE WHEN v_cleanup_pass THEN '00000' ELSE 'PZ004' END);
+  v_passed := array_append(v_passed,v_cleanup_pass);
 
   FOR i IN 1..COALESCE(array_length(v_names,1),0) LOOP
     INSERT INTO pg_temp.homart_integrity_test_results
@@ -230,15 +252,3 @@ BEGIN
   END LOOP;
 END
 $homart_integrity$;
-
-SELECT test_name,passed,expected_sqlstate,actual_sqlstate
-FROM pg_temp.homart_integrity_test_results
-ORDER BY test_name;
-
-SELECT
-  (SELECT count(*) FROM customers WHERE id LIKE '81000000-%') AS leftover_test_customers,
-  (SELECT count(*) FROM orders WHERE id LIKE '87000000-%') AS leftover_test_orders,
-  (SELECT count(*) FROM order_items WHERE id LIKE '89000000-%') AS leftover_test_order_items,
-  (SELECT count(*) FROM order_status_history WHERE id LIKE '8a000000-%') AS leftover_test_status_history,
-  (SELECT count(*) FROM stock_movements WHERE id LIKE '8c000000-%') AS leftover_test_stock_movements,
-  (SELECT count(*) FROM stock_reservations WHERE id LIKE '8b000000-%') AS leftover_test_reservations;

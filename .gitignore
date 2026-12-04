@@ -30,3 +30,6 @@ next-env.d.ts
 .vercel
 .DS_Store
 Thumbs.db
+
+# Generated Prisma Client (regenerated from prisma/schema.prisma)
+/lib/generated/prisma/

@@ -1,0 +1,143 @@
+name: Phase 2 dependency audit diagnostic
+
+on:
+  push:
+    branches:
+      - "diagnostic/phase-2-dependency-audit"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Resolve and audit current dependency tree
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out diagnostic branch
+        uses: actions/checkout@v4
+
+      - name: Set up project Node.js version
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install approved npm version
+        run: npm install --global npm@11.21.3
+
+      - name: Record toolchain
+        run: |
+          node --version
+          npm --version
+
+      - name: Resolve dependencies without lifecycle scripts
+        id: install
+        shell: bash
+        run: |
+          set +e
+          npm install --ignore-scripts --no-audit --no-fund 2>&1 | tee npm-install.log
+          install_status=${PIPESTATUS[0]}
+          echo "exit_code=${install_status}" >> "$GITHUB_OUTPUT"
+          echo "npm install exit code: ${install_status}"
+          exit 0
+
+      - name: Run full npm audit and retain JSON report
+        id: audit
+        if: steps.install.outputs.exit_code == '0'
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_status=$?
+          set -e
+          echo "exit_code=${audit_status}" >> "$GITHUB_OUTPUT"
+          echo "npm audit exit code: ${audit_status} (non-zero is expected when advisories are present)"
+          exit 0
+
+      - name: Capture resolved dependency tree
+        if: steps.install.outputs.exit_code == '0'
+        shell: bash
+        run: |
+          set +e
+          npm ls --all --json > npm-dependency-tree.json
+          tree_status=$?
+          set -e
+          echo "npm ls exit code: ${tree_status}" > npm-dependency-tree-status.txt
+          exit 0
+
+      - name: Add audit findings to workflow summary
+        if: always()
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const lines = ['# HoMart dependency audit diagnostic', ''];
+          const readJson = (file) => {
+            try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
+            catch { return null; }
+          };
+          const report = readJson('npm-audit.json');
+          const installLog = fs.existsSync('npm-install.log') ? fs.readFileSync('npm-install.log', 'utf8') : '';
+          lines.push('- Diagnostic branch: diagnostic/phase-2-dependency-audit');
+          lines.push('- Lifecycle scripts: disabled for this diagnostic install.');
+          lines.push('');
+          if (report?.metadata?.vulnerabilities) {
+            const v = report.metadata.vulnerabilities;
+            lines.push('## Vulnerability totals');
+            lines.push('| Info | Low | Moderate | High | Critical | Total |');
+            lines.push('|---:|---:|---:|---:|---:|---:|');
+            lines.push('| ' + [v.info ?? 0, v.low ?? 0, v.moderate ?? 0, v.high ?? 0, v.critical ?? 0, v.total ?? 0].join(' | ') + ' |');
+            lines.push('');
+            lines.push('## Affected packages');
+            lines.push('| Package | Direct | Severity | Affected range | Fix available | Advisory / dependency paths |');
+            lines.push('|---|---:|---|---|---|---|');
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              const via = (item.via ?? []).map(viaItem => typeof viaItem === 'string'
+                ? viaItem
+                : '[' + (viaItem.title ?? 'Advisory') + '](' + (viaItem.url ?? '#') + ')').join('<br>');
+              const paths = (item.effects ?? []).join(', ');
+              const details = [via, paths ? 'Effects: ' + paths : ''].filter(Boolean).join('<br>');
+              const fix = item.fixAvailable === true ? 'Yes' : item.fixAvailable === false ? 'No' : JSON.stringify(item.fixAvailable ?? 'not stated');
+              lines.push('| ' + name + ' | ' + (item.isDirect ? 'Yes' : 'No') + ' | ' + (item.severity ?? 'unknown') + ' | ' + (item.range ?? 'n/a') + ' | ' + fix + ' | ' + details.replace(/\|/g, '\\|') + ' |');
+            }
+          } else if (report?.error) {
+            lines.push('## Audit could not complete');
+            lines.push('npm reported: ' + (report.error.summary ?? report.error.code ?? 'registry or audit error'));
+            if (report.error.detail) lines.push('', 'Error detail: ' + String(report.error.detail).slice(0, 3000));
+          } else {
+            lines.push('## Audit report not available');
+            lines.push('Check the install and audit step logs for network or registry errors.');
+          }
+          lines.push('', '## Install warning summary');
+          const warnings = installLog.split(/\r?\n/).filter(line => /warn|deprecated|error/i.test(line));
+          lines.push(...(warnings.length ? warnings.slice(0, 30).map(line => '- ' + line.replace(/\x1b\[[0-9;]*m/g, '')) : ['No npm warnings captured.']));
+          lines.push('', '## Retained files', '- npm-audit.json — full audit report', '- package-lock.json — diagnostic-only generated lockfile', '- npm-dependency-tree.json — resolved dependency tree', '- npm-install.log — install output');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          NODE
+
+      - name: Upload diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homart-phase-2-dependency-audit
+          path: |
+            npm-audit.json
+            package-lock.json
+            npm-dependency-tree.json
+            npm-dependency-tree-status.txt
+            npm-install.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Report diagnostic execution status
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.install.outputs.exit_code }}" != "0" ]; then
+            echo "Dependency resolution did not complete. Inspect npm-install.log artifact."
+            exit 1
+          fi
+          if [ ! -s npm-audit.json ]; then
+            echo "npm audit did not produce a JSON report."
+            exit 1
+          fi
+          echo "Audit report and resolved dependency evidence were generated."

@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "phase-1/**"]
+    branches: [main, "phase-1/**", "phase-2/**"]
 
 permissions:
   contents: read
@@ -25,9 +25,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
 
-      # Node 22 ships npm 10, which has a known Arborist peer-resolution
-      # crash with some optional peer dependency graphs. Use the fixed npm 11 line.
       - name: Update npm
         run: npm install --global npm@11.21.3
 
@@ -35,17 +34,20 @@ jobs:
         run: |
           node --version
           npm --version
+          npm --version | grep -Fx '11.21.3'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify dependency security
+        run: npm audit
 
       - name: Validate Prisma schema and generate client
         run: |
           npm run db:validate
           npm run db:generate
         env:
-          # Prisma config needs a syntactically valid direct URL to load.
-          # These CI-only placeholders are not used to connect to a database.
+          # CI-only placeholder; no database connection is made.
           DIRECT_URL: postgresql://ci:ci@localhost:5432/homart?schema=public
 
       - name: Typecheck

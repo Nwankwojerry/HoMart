@@ -7,7 +7,7 @@ on:
     branches: [main, "phase-1/**", "phase-2/**"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -20,8 +20,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -37,14 +35,12 @@ jobs:
           npm --version
           npm --version | grep -Fx '11.21.3'
 
-      # The first run on this branch creates the lockfile from the exact,
-      # reviewed package manifest. Subsequent runs use only the committed lock.
-      - name: Bootstrap lockfile when absent
-        if: hashFiles('package-lock.json') == ''
-        run: npm install --package-lock-only --ignore-scripts
-
       - name: Install locked dependencies
         run: npm ci
+        env:
+          # Prisma's install hook loads prisma.config.ts. This placeholder
+          # satisfies configuration parsing and never connects to a database.
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/homart?schema=public
 
       - name: Verify dependency security
         run: npm audit
@@ -71,14 +67,3 @@ jobs:
 
       - name: Production build
         run: npm run build
-
-      - name: Commit bootstrapped lockfile
-        if: hashFiles('package-lock.json') != '' && !contains(github.event.head_commit.message, 'build(deps): commit reproducible npm lockfile')
-        run: |
-          if [ -n "$(git status --porcelain package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "build(deps): commit reproducible npm lockfile"
-            git push
-          fi

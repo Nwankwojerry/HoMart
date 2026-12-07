@@ -1,0 +1,69 @@
+name: Prisma effect override compatibility test
+
+on:
+  push:
+    branches:
+      - "diagnostic/prisma-effect-override"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Audit and verify scoped Prisma override
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install approved npm
+        run: npm install --global npm@11.21.3
+      - name: Confirm toolchain
+        run: |
+          node --version
+          npm --version
+      - name: Install dependencies
+        run: npm install
+      - name: Verify resolved override
+        run: |
+          npm ls effect @prisma/config prisma
+          node -e "const p=require('./node_modules/effect/package.json'); if(p.version!=='3.22.1') process.exit(1); console.log('Resolved effect:',p.version)"
+      - name: Run npm security audit
+        id: audit
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          status=$?
+          set -e
+          node -e "const r=require('./npm-audit.json'); console.log(JSON.stringify(r.metadata?.vulnerabilities ?? r.error ?? {},null,2))"
+          if [ "$status" -ne 0 ]; then
+            echo "npm audit reports remaining advisories; inspect the full report artifact."
+          fi
+      - name: Validate Prisma schema and generate client
+        run: |
+          npm run db:validate
+          npm run db:generate
+        env:
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/homart?schema=public
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Seed safety tests
+        run: npm run db:seed:safety-test
+      - name: Production build
+        run: npm run build
+      - name: Upload audit and dependency evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: homart-prisma-effect-override-evidence
+          path: |
+            npm-audit.json
+            package-lock.json
+          if-no-files-found: warn
+          retention-days: 7

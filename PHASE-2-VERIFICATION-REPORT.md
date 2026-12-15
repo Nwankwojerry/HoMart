@@ -1,5 +1,7 @@
 # HoMart — Phase 2 Database Verification Report
 
+> **Historical verification snapshot — 1 December 2026.** This document is retained as an accurate record of the earlier manual-SQL verification state. Its statement that `prisma migrate deploy` had not yet been exercised was correct at the time, but was superseded by the successful isolated Prisma CLI deployment and migration-ledger verification documented in `PHASE-2-DATABASE-VERIFICATION-REPORT.md` (database verification dated 4 December 2026, with dependency-remediation update dated 15 December 2026). Use that newer report for the current Phase 2 technical status. Formal owner sign-off remains pending.
+
 **Verification date:** 1 December 2026  
 **Phase:** 2 — Database schema and migration foundation  
 **Status:** Technical verification completed; owner sign-off pending  

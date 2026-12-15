@@ -333,7 +333,7 @@ This is a dependency order, not permission to start implementation. Detailed acc
 
 ## 11. Open decisions and gates
 
-1. Final role names and complete permission matrix.
+1. **RESOLVED 15 December 2026:** The eight canonical role names, complete permission grants, location-scope semantics and cross-cutting authorization rules are approved and recorded in `HOMART-PHASE-3-AUTHORIZATION-MATRIX-PROPOSAL.md` (D-013).
 2. Whether MFA is mandatory for all staff, privileged staff only, or deferred; recommendation is to require stronger authentication for privileged access.
 3. Exact staff invitation and first Super Admin bootstrap procedure.
 4. Customer email verification policy and any phone verification requirement.
@@ -364,3 +364,20 @@ Stage 3.3 planning can be marked complete when:
 - The owner explicitly approves the Stage 3.3 plan.
 
 **Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.3 authentication and security planning baseline. This approval authorises progression to the next planning milestone; it does not authorise application coding or production security changes.
+
+
+## 13. Execution decision addendum — 15 December 2026
+
+The project owner approved the complete staff authorization baseline on 15 December 2026. The approved matrix is maintained in `HOMART-PHASE-3-AUTHORIZATION-MATRIX-PROPOSAL.md` and covers:
+
+- Eight canonical roles and reconciliation with Stage 1 role examples.
+- Permission-by-permission grants for the planned administration and POS modules.
+- Deny-by-default enforcement and server-side permission checks.
+- Explicit location-scope semantics; a null location assignment does not grant global access.
+- Multiple-role aggregation within the applicable scope.
+- Separation of duties for refunds and other high-risk actions.
+- Restricted Super Admin authority and owner-controlled provisioning.
+
+D-013 is therefore **DECIDED**. The approved matrix is the baseline for Phase 3 implementation. The following remain separate open decisions: first Super Admin bootstrap/recovery, MFA requirements, customer/staff/POS session lifetimes and revocation policy, invitation lifecycle details, rate-limit thresholds, audit retention, and business thresholds for refunds, discounts and stock adjustments. They must be resolved before the affected privileged workflows are enabled. They do not authorize bypassing any security gate.
+
+The Phase 3 implementation branch is `phase-3/authentication-foundation`. All schema changes must be made through reviewed Prisma migrations and tested on a new isolated Neon branch; do not migrate the parent development branch or production as part of this work.

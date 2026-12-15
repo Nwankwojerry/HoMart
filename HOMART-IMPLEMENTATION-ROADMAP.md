@@ -2,11 +2,12 @@
 
 **Document:** HOMART-IMPLEMENTATION-ROADMAP.md  
 **Project:** HoMart  
-**Version:** 1.0  
+**Version:** 1.1 — execution-status update; approved scope and sequencing unchanged  
 **Status:** Approved by project owner  
 **Prepared:** 29 November 2026  
+**Execution status last updated:** 15 December 2026  
 **Planning status:** Stage 3 — Implementation Planning is complete; all eight planning milestones have been approved.  
-**Execution status:** Application coding has not started.
+**Execution status:** Phase 0 and Phase 1 are complete. Phase 2 database technical verification and dependency-security/reproducible-installation remediation are complete; formal owner sign-off is pending. Phase 3 and later phases have not started.
 
 ---
 
@@ -53,7 +54,7 @@ The approved plans remain authoritative for their respective subject areas. If t
 
 ### Phase 0 — Implementation readiness and decision register
 
-**Current status:** In progress. A separate implementation decision register has been published. Repository inspection confirms the documented planning files are present, but root application files such as `package.json`, Next.js configuration, TypeScript configuration and Prisma schema were not found at the inspected paths. Local clone/untracked-work verification remains outstanding.
+**Current status:** Complete. The repository, branch workflow, Codespaces development environment, application configuration and isolated database strategy have been established. The initial 29 November repository inspection is preserved as a historical snapshot in the decision register and is no longer the current repository state.
 
 **Goal:** Make sure the repository, access, environment plan and implementation gates are ready before feature development.
 
@@ -75,6 +76,8 @@ Exit criteria:
 - Owner authorises the foundation work.
 
 ### Phase 1 — Project foundation
+
+**Current status:** Complete. The Next.js/TypeScript application foundation, homepage, health endpoint, currency utility, test/lint/typecheck/build setup and GitHub Actions CI are implemented and verified. This completion does not imply that storefront, checkout, admin or POS business features are complete.
 
 **Goal:** Establish a reliable, testable application skeleton.
 
@@ -99,6 +102,8 @@ Exit criteria:
 
 ### Phase 2 — Database schema and migration foundation
 
+**Current status:** Technical verification complete; formal owner sign-off pending. The approved initial schema and three migrations were deployed with `prisma migrate deploy` on a dedicated empty Neon verification branch. The live schema was compared with the Prisma schema. A separate isolated branch passed 41/41 database integrity checks and synthetic seed/idempotency verification. Dependency remediation is committed on `phase-2/dependency-security-remediation`; strict local `npm ci` with version-pinned Prisma script approvals passed, and GitHub Actions CI run #68 passed on commit `4cef93f1a6e3d112775d887a226209f2144001d6`. The parent development Neon branch and production were not migrated. See `PHASE-2-DATABASE-VERIFICATION-REPORT.md`. Phase 2 is not formally signed off until the owner explicitly approves it.
+
 **Goal:** Implement the approved relational model in controlled increments.
 
 Tasks:
@@ -122,6 +127,8 @@ Exit criteria:
 - Migration tests pass.
 
 ### Phase 3 — Authentication, staff identity and authorization
+
+**Current status:** Not started. Work on this phase is gated on formal Phase 2 owner sign-off. The final staff role/permission matrix remains an open decision (D-013) and must be approved before protected staff/admin/POS operations are enabled.
 
 **Goal:** Secure customer and staff access before exposing protected business operations.
 
@@ -394,15 +401,12 @@ If implementation requires a change to an approved plan:
 
 Small implementation details that do not alter approved behaviour may be decided during development and documented in the relevant code/design notes.
 
-## 10. Immediate next actions proposed
+## 10. Immediate next actions
 
-1. Review and approve this consolidated roadmap.
-2. Create the decision register as a tracked project document.
-3. Verify the actual repository state, branch and existing files before making foundation changes.
-4. Confirm the development environment and isolated database branch.
-5. Begin Phase 1 only after roadmap approval.
-6. Keep implementation changes small, tested and committed at each milestone.
-
+1. Complete the owner's review of `PHASE-2-DATABASE-VERIFICATION-REPORT.md`, including the isolated migration deployment, live-schema comparison, 41/41 database integrity harness, synthetic seed evidence and dependency remediation/CI evidence.
+2. Obtain explicit formal Phase 2 owner sign-off. Technical completion and passing CI do not substitute for that approval.
+3. Only after Phase 2 sign-off, open the Phase 3 gate. Review and resolve D-013 (staff roles and permission matrix) and the approved authentication/security plan before implementing protected access.
+4. Keep all later phases behind their documented decision, testing and owner-approval gates. Do not activate production payments, public traffic or live POS operations before Phase 9/10 launch gates pass.
 ## 11. Approval record
 
 **Approval record:** Approved by the project owner on 29 November 2026 following the instruction to continue. Version 1.0 is the approved execution baseline. This approval authorises the implementation-readiness and foundation phases, subject to the phase gates and decision controls in this document; it does not authorise production launch.

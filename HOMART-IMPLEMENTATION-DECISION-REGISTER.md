@@ -121,11 +121,11 @@ This is a limited path-based audit, not a full recursive file-tree inspection. T
 
 - **Phase 0 — Implementation readiness:** Complete.
 - **Phase 1 — Project foundation:** Complete.
-- **Phase 2 — Database schema and migration foundation:** Technical verification and dependency-security/reproducible-installation remediation complete; formal owner sign-off pending.
-- **Phase 3 — Authentication, staff identity and authorization:** Not started; gated on formal Phase 2 sign-off.
-- **Current blocking gate:** Owner review and explicit Phase 2 approval. D-013 (staff roles and permission matrix) remains proposed and must be resolved before protected staff/admin/POS operations are enabled.
+- **Phase 2 — Database schema and migration foundation:** Technical verification and dependency-security/reproducible-installation remediation complete; formally approved by the project owner on 15 December 2026 within the documented initial database scope.
+- **Phase 3 — Authentication, staff identity and authorization:** Phase 2 sign-off is complete; the Phase 3 gate is open. Implementation has not yet started. Review the approved authentication/security plan and prepare D-013 for owner decision.
+- **Current decision gate:** D-013 (staff roles and permission matrix) remains PROPOSED. It must be explicitly approved before protected staff/admin/POS operations are implemented or enabled.
 
-No decision in Section 2 is changed or approved merely by this status update.
+The Phase 2 approval does not change or approve any decision in Section 2, including D-013.
 
 ## 7. Current repository and execution snapshot — 15 December 2026
 
@@ -137,6 +137,7 @@ No decision in Section 2 is changed or approved merely by this status update.
 - A clean Codespaces install using `npm ci --strict-allow-scripts --foreground-scripts` passed locally; only the two explicitly version-pinned Prisma install scripts ran. `npm audit` reported zero vulnerabilities and `npm install-scripts ls` reported no unreviewed scripts.
 - Local verification passed Prisma validation/generation, typecheck, lint, 9/9 unit tests, 7/7 seed-safety tests and production build. The GitHub Actions workflow independently passed its standard locked install, audit and full quality/build checks.
 - Phase 2 database evidence is consolidated in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`. It documents the separate isolated Neon CLI-deployment branch and SQL-integrity/seed-verification branch. The parent development branch and production were not migrated.
-- The current state is a technical verification baseline, not formal Phase 2 owner sign-off. Phase 3 has not started.
+- The project owner formally signed off Phase 2 on 15 December 2026; the approval and scope boundary are recorded in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`.
+- Phase 3 is the next active phase, but implementation has not yet started. D-013 remains proposed and is a required owner decision before protected staff/admin/POS operations.
 
 The 29 November path-based repository audit in Section 5 is historical and must not be used as the current repository inventory.

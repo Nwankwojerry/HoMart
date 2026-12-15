@@ -1,8 +1,11 @@
 # HoMart Phase 2 — Database Verification Report
 
 **Status: Technical verification completed; formal Phase 2 owner sign-off pending.**  
-**Verification date:** 4 December 2026  
-**Implementation branch:** `phase-1/project-foundation`  
+**Database verification date:** 4 December 2026  
+**Security/reproducible-installation update:** 15 December 2026  
+**Database implementation branch:** `phase-1/project-foundation`  
+**Dependency remediation branch:** `phase-2/dependency-security-remediation`  
+**Final remediation commit:** `4cef93f1a6e3d112775d887a226209f2144001d6`  
 **Approved baseline:** `HOMART-DATABASE-DESIGN-SPECIFICATION.md` Version 1.0 (approved 29 November 2026)
 
 ## Target and safety boundary
@@ -73,11 +76,24 @@ Coverage in the 41-check harness includes inventory bounds and uniqueness; reser
 
 On the manual SQL verification branch, synthetic seed SQL was executed and rerun idempotently. Verified counts were: 1 brand, 2 categories, 1 product, 1 variant, 1 price, 1 location, 1 inventory row, 8 candidate roles and 36 permissions. No customers, staff users, orders or role-permission assignments were seeded. Candidate role/permission data does not constitute approval of the final Phase 3 authorization matrix.
 
-## CI and repository setup
+## CI, dependency security and reproducible installation
 
-GitHub Actions CI run **#60** completed successfully on commit `57c4266bbf8f950b8b883cf56e58d388399bef22` (`phase-1/project-foundation`). The `Install and verify` job passed checkout, Node setup, npm update, toolchain confirmation, dependency installation, Prisma schema validation/client generation, typecheck, lint, unit tests, seed-safety tests, and production build.
+The dependency-security and lockfile remediation was completed on the separate branch `phase-2/dependency-security-remediation`. The final lockfile commit is `4cef93f1a6e3d112775d887a226209f2144001d6` (`chore: add reproducible dependency lockfile`).
 
-The Codespaces setup also exposed npm's install-script approval control. The repository now records narrowly version-pinned approval for only `prisma@7.10.1` and `@prisma/engines@7.10.1` in `package.json`. The generated client output at `/lib/generated/prisma/` is now ignored so generated artifacts are not accidentally committed.
+GitHub Actions CI run **#68** passed on that commit: [view run](https://github.com/Nwankwojerry/HoMart/actions/runs/49497804741). The `Install and verify` job passed locked dependency installation, dependency audit, Prisma validation/client generation, typecheck, lint, unit tests, seed-safety tests and production build.
+
+The committed lockfile contains 617 package entries. Of these, 610 contain both registry `resolved` URLs and `integrity` hashes. The seven entries without those fields are the project root record and six nested Tailwind WASM dependency records. All relevant registry Prisma packages and `effect` have registry metadata.
+
+The reviewed dependency set remains on Prisma CLI, Prisma Client, `@prisma/config` and `@prisma/engines` 7.10.1. An override under `@prisma/config` resolves the vulnerable transitive `effect` dependency to 3.22.1. Version-specific install-script approvals are recorded only for `prisma@7.10.1` and `@prisma/engines@7.10.1`.
+
+A fresh Codespaces installation with `npm ci --strict-allow-scripts --foreground-scripts` passed locally. The two version-pinned Prisma scripts (`prisma@7.10.1` preinstall and `@prisma/engines@7.10.1` postinstall) executed successfully; `npm install-scripts ls` reported no unreviewed scripts. The GitHub Actions workflow uses standard `npm ci`, not the strict flag, and independently passed its full CI checks.
+
+The local `npm audit` and CI audit both reported **zero vulnerabilities** after the override. This resolves the three high-severity findings previously reported through the `prisma@7.10.1 → @prisma/config@7.10.1 → effect` dependency chain. Prisma was not downgraded, and no Prisma 8 release candidate was adopted.
+
+The local remediation verification also passed Prisma validation/generation, typecheck, lint, **9/9 unit tests**, **7/7 seed-safety tests** and production build. The generated routes were `/`, `/_not-found` and `/health`.
+
+The generated client output at `lib/generated/prisma/` remains ignored so generated artifacts are not accidentally committed. No application source, Prisma schema or migration files were changed by the dependency-lockfile commit.
+
 
 ## Approved design scope and deferred domains
 
@@ -90,7 +106,7 @@ The order-customer ownership refinement is implemented in migration `20261130030
 ## Follow-up and sign-off
 
 1. **Formal owner review and explicit Phase 2 sign-off** remain outstanding. This report does not sign off the phase on the owner's behalf.
-2. The Codespaces install reported **three high-severity npm audit findings** and a deprecated ESLint version warning. No forced dependency remediation was applied. Review the exact audit advisories and choose compatible fixes as a separate dependency-security task before production readiness.
+2. Dependency security remediation is complete on the separate branch: the lockfile is committed, the `effect@3.22.1` override resolves the audited advisory path, `npm audit` reports zero vulnerabilities, and strict local installation passed with only the two version-pinned Prisma script approvals. GitHub Actions CI run #68 also passed on the final remediation commit. These checks do not constitute formal Phase 2 owner sign-off.
 3. The manual SQL integrity harness and seed verification were run on their documented separate isolated branch; do not conflate those results with the clean Prisma CLI deployment branch.
 
 **Conclusion:** The previously outstanding end-to-end `prisma migrate deploy` gate is now satisfied by the three successful migration-ledger records on a clean isolated Neon branch. The live Prisma schema/table/column/type comparison and database safeguards also match the expected Phase 2 baseline. Phase 2 is technically ready for owner review, but remains unsigned until explicit owner approval.

@@ -363,7 +363,7 @@ Stage 3.3 planning can be marked complete when:
 - Open decisions have owners/checkpoints and do not block unrelated planning.
 - The owner explicitly approves the Stage 3.3 plan.
 
-**Approval record:** Approved by the project owner on 29 November 2026. Version 1.0 is the approved Stage 3.3 authentication and security planning baseline. This approval authorises progression to the next planning milestone; it does not authorise application coding or production security changes.
+**Original planning approval:** Approved by the project owner on 29 November 2026 as the Stage 3.3 planning baseline. **Execution authorization update (15 December 2026):** The owner subsequently approved D-013 and explicitly authorized Phase 3 implementation on `phase-3/authentication-foundation`. This execution authorization supersedes the original no-coding limitation for the approved Phase 3 scope only. It does not authorize production security changes, live staff onboarding, or enabling privileged workflows whose separate bootstrap, MFA, session and operational policy gates remain open. See Section 13 and the owner-approved authorization matrix.
 
 
 ## 13. Execution decision addendum — 15 December 2026

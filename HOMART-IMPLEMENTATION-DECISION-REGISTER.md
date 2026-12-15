@@ -37,7 +37,7 @@ This register prevents unresolved business, operational, provider and technical 
 | D-010 | Tax treatment and receipt requirements | OPEN | Final checkout/POS financial totals | Obtain appropriate Nigerian tax/accounting guidance; define inclusive/exclusive display and record requirements. |
 | D-011 | Return, cancellation and refund policy | OPEN | Customer-facing returns/refund operations | Time limits, eligible conditions, delivery-fee treatment, inspection and refund timing. |
 | D-012 | Refund approval thresholds | OPEN | Refund operations | Define cashier, support, manager and finance authority; thresholds and segregation of duties. |
-| D-013 | Final staff roles and permission matrix | PARTIALLY DECIDED | Protected admin/POS actions | On 15 December 2026 the owner approved the eight-role baseline: Super Admin, Store Manager, Inventory Manager, Order Manager, Cashier, Customer Support, Marketing Manager and Finance Staff. Original Stage 1 labels map as Owner/Administrator → Super Admin, Sales Staff → Cashier, Accountant → Finance Staff. Exact permission grants, scope semantics, sensitive-action approval rules and Super Admin provisioning remain open; see `HOMART-PHASE-3-AUTHORIZATION-MATRIX-PROPOSAL.md`. |
+| D-013 | Final staff roles and permission matrix | DECIDED | Protected admin/POS actions | On 15 December 2026 the owner approved the eight canonical roles, complete proposed permission grants, location-scope semantics and cross-cutting separation-of-duties/authorization rules. Stage 1 labels map as Owner/Administrator → Super Admin, Sales Staff → Cashier, Accountant → Finance Staff. See the approved `HOMART-PHASE-3-AUTHORIZATION-MATRIX-PROPOSAL.md`. Super Admin bootstrap/recovery, MFA, session lifetime and operational thresholds remain separate security/feature decisions; they do not reopen D-013. |
 | D-014 | POS tender methods and verification | OPEN | POS payment completion | Cash, bank transfer, card terminal and other accepted methods; define how staff verify each tender. |
 | D-015 | POS split-tender policy | OPEN | POS payment workflow | Whether a single sale can be paid by multiple tenders; treatment of partial payment and failed tender. |
 | D-016 | Cashier session and cash variance rules | OPEN | Live POS operations | Opening float, cash drops, closing count, variance limits, approvals and reconciliation. |
@@ -123,10 +123,10 @@ This is a limited path-based audit, not a full recursive file-tree inspection. T
 - **Phase 0 — Implementation readiness:** Complete.
 - **Phase 1 — Project foundation:** Complete.
 - **Phase 2 — Database schema and migration foundation:** Technical verification and dependency-security/reproducible-installation remediation complete; formally approved by the project owner on 15 December 2026 within the documented initial database scope.
-- **Phase 3 — Authentication, staff identity and authorization:** Phase 2 sign-off is complete; the Phase 3 planning gate is open. The owner approved the eight-role structure on 15 December 2026. Implementation has not yet started.
-- **Current decision gate:** D-013 is PARTIALLY DECIDED. Review the proposed permission-by-permission matrix, approve its grants and scope rules, and settle high-risk action controls before implementing or enabling protected staff/admin/POS operations.
+- **Phase 3 — Authentication, staff identity and authorization:** Phase 2 sign-off and D-013 are complete. The owner approved the eight-role structure and its permission matrix on 15 December 2026. Phase 3 implementation is active on `phase-3/authentication-foundation`.
+- **Current decision gates:** Super Admin bootstrap/recovery, MFA, session lifetimes/revocation expectations and operation-specific approval thresholds remain separate open items. They must be resolved before enabling the relevant privileged staff workflows; they do not block work on the general authentication foundation.
 
-The Phase 2 approval does not change or approve any decision in Section 2, including D-013.
+The Phase 2 approval and D-013 decision do not silently approve any other decision in Section 2.
 
 ## 7. Current repository and execution snapshot — 15 December 2026
 
@@ -139,6 +139,6 @@ The Phase 2 approval does not change or approve any decision in Section 2, inclu
 - Local verification passed Prisma validation/generation, typecheck, lint, 9/9 unit tests, 7/7 seed-safety tests and production build. The GitHub Actions workflow independently passed its standard locked install, audit and full quality/build checks.
 - Phase 2 database evidence is consolidated in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`. It documents the separate isolated Neon CLI-deployment branch and SQL-integrity/seed-verification branch. The parent development branch and production were not migrated.
 - The project owner formally signed off Phase 2 on 15 December 2026; the approval and scope boundary are recorded in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`.
-- Phase 3 planning is active; implementation has not started. The owner approved the eight-role baseline on 15 December 2026. D-013 remains partially decided until its detailed permission matrix and scope rules are approved.
+- Phase 3 implementation is active on `phase-3/authentication-foundation`. D-013 was decided on 15 December 2026; the owner-approved role and permission baseline is in `HOMART-PHASE-3-AUTHORIZATION-MATRIX-PROPOSAL.md`.
 
 The 29 November path-based repository audit in Section 5 is historical and must not be used as the current repository inventory.

@@ -7,7 +7,7 @@
 **Prepared:** 29 November 2026  
 **Execution status last updated:** 15 December 2026  
 **Planning status:** Stage 3 — Implementation Planning is complete; all eight planning milestones have been approved.  
-**Execution status:** Phase 0 and Phase 1 are complete. Phase 2 database technical verification and dependency-security/reproducible-installation remediation are complete; the project owner formally signed off Phase 2 on 15 December 2026. Phase 3 is the next active phase; its staff role/permission decision gate remains open.
+**Execution status:** Phase 0 and Phase 1 are complete. Phase 2 database technical verification and dependency-security/reproducible-installation remediation are complete; the project owner formally signed off Phase 2 on 15 December 2026. Phase 3 is active on `phase-3/authentication-foundation`; D-013 (staff roles and permission matrix) was approved on 15 December 2026.
 
 ---
 
@@ -128,7 +128,7 @@ Exit criteria:
 
 ### Phase 3 — Authentication, staff identity and authorization
 
-**Current status:** Phase 2 owner sign-off was received on 15 December 2026, so the Phase 3 gate is open. Phase 3 implementation has not yet started. Begin with review of the approved authentication/security plan and resolution of D-013 (staff roles and permission matrix). D-013 must be approved before protected staff/admin/POS operations are implemented or enabled.
+**Current status:** In progress on `phase-3/authentication-foundation`. Phase 2 was formally signed off and D-013 was decided on 15 December 2026. The owner-approved eight-role permission matrix is documented in `HOMART-PHASE-3-AUTHORIZATION-MATRIX-PROPOSAL.md`. Work now begins with Better Auth/Prisma integration, identity linking, customer-only public registration and deny-by-default server authorization. Super Admin bootstrap/recovery, MFA, session lifetime and operation-specific approval thresholds remain separate gates before the corresponding privileged workflows are enabled.
 
 **Goal:** Secure customer and staff access before exposing protected business operations.
 
@@ -404,8 +404,8 @@ Small implementation details that do not alter approved behaviour may be decided
 ## 10. Immediate next actions
 
 1. Phase 2 owner review and formal sign-off are complete; retain the evidence and scope boundaries in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`.
-2. Open the Phase 3 gate by reviewing the approved authentication/security plan and preparing an explicit owner decision for D-013 (staff roles and permission matrix).
-3. Implement authentication and authorization in dependency order. Do not implement or enable protected staff/admin/POS operations until D-013 is approved and the applicable tests pass.
+2. Phase 3 is active. D-013 is decided; use the owner-approved matrix and authentication/security plan as implementation baselines.
+3. Implement Better Auth identity/session foundations and server-side RBAC in dependency order. Keep protected operations deny-by-default; do not enable privileged workflows until their separate bootstrap, MFA, session and operational approval gates are resolved and tested.
 4. Keep all later phases behind their documented decision, testing and owner-approval gates. Do not activate production payments, public traffic or live POS operations before Phase 9/10 launch gates pass.
 ## 11. Approval record
 

@@ -1,9 +1,10 @@
 # HoMart — Implementation Decision Register
 
 **Document:** HOMART-IMPLEMENTATION-DECISION-REGISTER.md  
-**Version:** 0.1 — Working register  
+**Version:** 0.2 — execution-status refresh; decision outcomes unchanged  
 **Status:** Active; decisions pending at their implementation gates  
 **Prepared:** 29 November 2026  
+**Execution status last updated:** 15 December 2026  
 **Authority:** Approved requirements, architecture and implementation plans. This register tracks unresolved decisions; it does not override those documents.
 
 ---
@@ -100,6 +101,8 @@ Update this register and the relevant specification whenever an approved decisio
 
 ## 5. Initial repository and implementation readiness findings
 
+> **Historical snapshot — 29 November 2026.** The findings below are retained as an audit of the repository at that date. Statements that application files were absent and application coding had not started are no longer current. See Sections 6–7 for the current execution gate and status.
+
 Based on the GitHub repository review on 29 November 2026:
 
 - Repository: `Nwankwojerry/HoMart`
@@ -116,8 +119,24 @@ This is a limited path-based audit, not a full recursive file-tree inspection. T
 
 ## 6. Current gate
 
-**Phase 0 — Implementation readiness:** In progress.  
-**Phase 1 — Project foundation:** Not started.  
-**Application coding:** Not started.
+- **Phase 0 — Implementation readiness:** Complete.
+- **Phase 1 — Project foundation:** Complete.
+- **Phase 2 — Database schema and migration foundation:** Technical verification and dependency-security/reproducible-installation remediation complete; formal owner sign-off pending.
+- **Phase 3 — Authentication, staff identity and authorization:** Not started; gated on formal Phase 2 sign-off.
+- **Current blocking gate:** Owner review and explicit Phase 2 approval. D-013 (staff roles and permission matrix) remains proposed and must be resolved before protected staff/admin/POS operations are enabled.
 
-Phase 1 may begin after the local repository state is verified and a safe development workflow is established. Decisions that do not affect the foundation can remain open until their listed gates.
+No decision in Section 2 is changed or approved merely by this status update.
+
+## 7. Current repository and execution snapshot — 15 December 2026
+
+- Repository: `Nwankwojerry/HoMart`.
+- Current verification branch: `phase-2/dependency-security-remediation`.
+- Dependency lockfile commit: `4cef93f1a6e3d112775d887a226209f2144001d6` (`chore: add reproducible dependency lockfile`).
+- GitHub Actions CI run #68 passed on that commit: [view run](https://github.com/Nwankwojerry/HoMart/actions/runs/49497804741).
+- The committed dependency lockfile records Prisma 7.10.1 and the approved `effect@3.22.1` override under `@prisma/config`. Version-pinned install-script approvals are retained for `prisma@7.10.1` and `@prisma/engines@7.10.1`.
+- A clean Codespaces install using `npm ci --strict-allow-scripts --foreground-scripts` passed locally; only the two explicitly version-pinned Prisma install scripts ran. `npm audit` reported zero vulnerabilities and `npm install-scripts ls` reported no unreviewed scripts.
+- Local verification passed Prisma validation/generation, typecheck, lint, 9/9 unit tests, 7/7 seed-safety tests and production build. The GitHub Actions workflow independently passed its standard locked install, audit and full quality/build checks.
+- Phase 2 database evidence is consolidated in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`. It documents the separate isolated Neon CLI-deployment branch and SQL-integrity/seed-verification branch. The parent development branch and production were not migrated.
+- The current state is a technical verification baseline, not formal Phase 2 owner sign-off. Phase 3 has not started.
+
+The 29 November path-based repository audit in Section 5 is historical and must not be used as the current repository inventory.

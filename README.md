@@ -72,18 +72,20 @@ Payment provider and operational decisions remain open in the implementation dec
 - `HOMART-IMPLEMENTATION-DECISION-REGISTER.md` — open, proposed and deferred implementation decisions.
 - `docs/DEVELOPMENT-WORKFLOW.md` — branch, review, environment and verification workflow.
 - `docs/DATABASE-SETUP.md` — Prisma and Neon environment setup.
+- `PHASE-2-DATABASE-VERIFICATION-REPORT.md` — authoritative Phase 2 database and dependency-remediation evidence (formal owner sign-off pending).
+- `PHASE-2-VERIFICATION-REPORT.md` — historical 1 December 2026 verification snapshot; superseded for current deploy status by the authoritative report.
 
 ## Current implementation status
 
 - **Planning stages 1–3:** Complete and approved.
-- **Phase 0 — Implementation readiness:** Core repository and branch workflow established. Local clone/runtime validation remains to be completed on the user's development device.
-- **Phase 1 — Project foundation:** Application skeleton, homepage, health endpoint, currency utility, tests and GitHub CI are implemented. The recorded CI run for commit `1f9ae7528c6b59cb9d7efb63c634b8bf7fb2964` completed successfully.
-- **Phase 2.1 — Database tooling:** Prisma 7, Neon adapter, PostgreSQL schema/configuration and CI generation checks are being added. No live database is connected yet.
-- **Business schema and migrations:** Not yet implemented.
-- **Production deployment:** Not configured; no live store URL is available.
+- **Phase 0 — Implementation readiness:** Complete. Repository structure, branch workflow, Codespaces development environment and isolated database strategy are established.
+- **Phase 1 — Project foundation:** Complete. The application skeleton, homepage, health endpoint, currency utility, tests, typecheck, lint, production build and GitHub CI foundation are in place.
+- **Phase 2 — Database schema and migration foundation:** Technical verification complete; formal owner sign-off remains pending. The approved initial schema and three migrations were deployed and verified on a dedicated isolated Neon branch. A separate isolated branch passed the 41/41-check database integrity harness and synthetic seed/idempotency verification. The parent development Neon branch and production were not migrated.
+- **Phase 2 dependency security and reproducible installation:** Remediation committed on `phase-2/dependency-security-remediation` at `4cef93f1a6e3d112775d887a226209f2144001d6`. The lockfile is committed; Prisma remains at 7.10.1; the `@prisma/config` override resolves `effect@3.22.1`; version-pinned Prisma install-script approvals and strict local clean-install verification passed. GitHub Actions CI run [#68](https://github.com/Nwankwojerry/HoMart/actions/runs/49497804741) passed, including dependency installation/audit, Prisma checks, typecheck, lint, tests, seed-safety and production build.
+- **Phase 3 — Authentication, staff identity and authorization:** Not started. It remains gated on formal Phase 2 owner sign-off.
+- **Production deployment:** Not configured. HoMart is not production-ready; no live payment collection, public customer traffic or live POS operation is authorised.
 
-The repository is not production-ready. No real payment collection, live customer traffic or live POS operation is authorised by approval of the roadmap.
-
+The detailed evidence and exact isolation boundaries are recorded in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`.
 ## Scope boundaries
 
 Initial launch planning assumes one business, one active physical shop, one online storefront, shared catalogue/inventory, packaged groceries and approved non-perishable departments, online delivery and connected POS.

@@ -7,7 +7,7 @@
 **Prepared:** 29 November 2026  
 **Execution status last updated:** 15 December 2026  
 **Planning status:** Stage 3 — Implementation Planning is complete; all eight planning milestones have been approved.  
-**Execution status:** Phase 0 and Phase 1 are complete. Phase 2 database technical verification and dependency-security/reproducible-installation remediation are complete; formal owner sign-off is pending. Phase 3 and later phases have not started.
+**Execution status:** Phase 0 and Phase 1 are complete. Phase 2 database technical verification and dependency-security/reproducible-installation remediation are complete; the project owner formally signed off Phase 2 on 15 December 2026. Phase 3 is the next active phase; its staff role/permission decision gate remains open.
 
 ---
 
@@ -102,7 +102,7 @@ Exit criteria:
 
 ### Phase 2 — Database schema and migration foundation
 
-**Current status:** Technical verification complete; formal owner sign-off pending. The approved initial schema and three migrations were deployed with `prisma migrate deploy` on a dedicated empty Neon verification branch. The live schema was compared with the Prisma schema. A separate isolated branch passed 41/41 database integrity checks and synthetic seed/idempotency verification. Dependency remediation is committed on `phase-2/dependency-security-remediation`; strict local `npm ci` with version-pinned Prisma script approvals passed, and GitHub Actions CI run #68 passed on commit `4cef93f1a6e3d112775d887a226209f2144001d6`. The parent development Neon branch and production were not migrated. See `PHASE-2-DATABASE-VERIFICATION-REPORT.md`. Phase 2 is not formally signed off until the owner explicitly approves it.
+**Current status:** Complete and formally signed off by the project owner on 15 December 2026. The approved initial schema and three migrations were deployed with `prisma migrate deploy` on a dedicated empty Neon verification branch. The live schema was compared with the Prisma schema. A separate isolated branch passed 41/41 database integrity checks and synthetic seed/idempotency verification. Dependency remediation is committed on `phase-2/dependency-security-remediation`; strict local `npm ci` with version-pinned Prisma script approvals passed, and GitHub Actions CI run #68 passed on commit `4cef93f1a6e3d112775d887a226209f2144001d6`. The parent development Neon branch and production were not migrated. The sign-off is limited to the implemented initial database foundation; later domains remain deferred. See `PHASE-2-DATABASE-VERIFICATION-REPORT.md`.
 
 **Goal:** Implement the approved relational model in controlled increments.
 
@@ -128,7 +128,7 @@ Exit criteria:
 
 ### Phase 3 — Authentication, staff identity and authorization
 
-**Current status:** Not started. Work on this phase is gated on formal Phase 2 owner sign-off. The final staff role/permission matrix remains an open decision (D-013) and must be approved before protected staff/admin/POS operations are enabled.
+**Current status:** Phase 2 owner sign-off was received on 15 December 2026, so the Phase 3 gate is open. Phase 3 implementation has not yet started. Begin with review of the approved authentication/security plan and resolution of D-013 (staff roles and permission matrix). D-013 must be approved before protected staff/admin/POS operations are implemented or enabled.
 
 **Goal:** Secure customer and staff access before exposing protected business operations.
 
@@ -403,9 +403,9 @@ Small implementation details that do not alter approved behaviour may be decided
 
 ## 10. Immediate next actions
 
-1. Complete the owner's review of `PHASE-2-DATABASE-VERIFICATION-REPORT.md`, including the isolated migration deployment, live-schema comparison, 41/41 database integrity harness, synthetic seed evidence and dependency remediation/CI evidence.
-2. Obtain explicit formal Phase 2 owner sign-off. Technical completion and passing CI do not substitute for that approval.
-3. Only after Phase 2 sign-off, open the Phase 3 gate. Review and resolve D-013 (staff roles and permission matrix) and the approved authentication/security plan before implementing protected access.
+1. Phase 2 owner review and formal sign-off are complete; retain the evidence and scope boundaries in `PHASE-2-DATABASE-VERIFICATION-REPORT.md`.
+2. Open the Phase 3 gate by reviewing the approved authentication/security plan and preparing an explicit owner decision for D-013 (staff roles and permission matrix).
+3. Implement authentication and authorization in dependency order. Do not implement or enable protected staff/admin/POS operations until D-013 is approved and the applicable tests pass.
 4. Keep all later phases behind their documented decision, testing and owner-approval gates. Do not activate production payments, public traffic or live POS operations before Phase 9/10 launch gates pass.
 ## 11. Approval record
 

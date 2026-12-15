@@ -1,6 +1,6 @@
 # HoMart Phase 2 — Database Verification Report
 
-**Status: Technical verification completed; formal Phase 2 owner sign-off pending.**  
+**Status: Phase 2 formally approved by the project owner on 15 December 2026 following completed technical verification.**  
 **Database verification date:** 4 December 2026  
 **Security/reproducible-installation update:** 15 December 2026  
 **Database implementation branch:** `phase-1/project-foundation`  
@@ -105,8 +105,16 @@ The order-customer ownership refinement is implemented in migration `20261130030
 
 ## Follow-up and sign-off
 
-1. **Formal owner review and explicit Phase 2 sign-off** remain outstanding. This report does not sign off the phase on the owner's behalf.
-2. Dependency security remediation is complete on the separate branch: the lockfile is committed, the `effect@3.22.1` override resolves the audited advisory path, `npm audit` reports zero vulnerabilities, and strict local installation passed with only the two version-pinned Prisma script approvals. GitHub Actions CI run #68 also passed on the final remediation commit. These checks do not constitute formal Phase 2 owner sign-off.
+1. **Formal owner review and explicit Phase 2 sign-off:** completed. The project owner explicitly approved Phase 2 on **15 December 2026** after reviewing the database deployment, live-schema comparison, separate integrity/seed verification, dependency remediation and CI evidence.
+2. Dependency security remediation is complete on the separate branch: the lockfile is committed, the `effect@3.22.1` override resolves the audited advisory path, `npm audit` reports zero vulnerabilities, and strict local installation passed with only the two version-pinned Prisma script approvals. GitHub Actions CI run #68 also passed on the final remediation commit. These checks form part of the evidence reviewed for sign-off; they do not independently replace owner approval.
 3. The manual SQL integrity harness and seed verification were run on their documented separate isolated branch; do not conflate those results with the clean Prisma CLI deployment branch.
 
-**Conclusion:** The previously outstanding end-to-end `prisma migrate deploy` gate is now satisfied by the three successful migration-ledger records on a clean isolated Neon branch. The live Prisma schema/table/column/type comparison and database safeguards also match the expected Phase 2 baseline. Phase 2 is technically ready for owner review, but remains unsigned until explicit owner approval.
+### Owner approval record
+
+- **Decision:** Phase 2 approved as technically complete within the documented initial database implementation scope.
+- **Approver:** Project owner.
+- **Date:** 15 December 2026.
+- **Scope boundary:** The approval covers the implemented initial database foundation and its recorded verification evidence. It does not mark deferred domains (including payments/refunds, delivery, POS, returns, procurement, inventory costing, audit/settings/content or notifications) as implemented, approve D-013, or declare the application production-ready.
+- **Next gate:** Phase 3 authentication and authorization planning may proceed. D-013 must be resolved before protected staff/admin/POS operations are enabled.
+
+**Conclusion:** The three migrations were successfully deployed and independently recorded on a clean isolated Neon branch. The live Prisma schema/table/column/type comparison and database safeguards match the expected Phase 2 baseline. The separate database-integrity harness and synthetic seed checks passed, and dependency security/reproducible-installation remediation and CI verification are complete. **Phase 2 is formally signed off by the project owner on 15 December 2026**, limited to the documented implementation scope.

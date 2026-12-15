@@ -1,8 +1,8 @@
 # HoMart Phase 3 — Staff Authorization Matrix Proposal
 
 **Document:** `HOMART-PHASE-3-AUTHORIZATION-MATRIX-PROPOSAL.md`  
-**Version:** 0.1 — owner-approved role structure; permission matrix proposed  
-**Status:** Draft for project-owner review; not approved for implementation  
+**Version:** 1.0 — owner-approved role and permission baseline  
+**Status:** Approved by the project owner on 15 December 2026 for the Phase 3 authorization implementation baseline  
 **Prepared:** 15 December 2026  
 **Phase:** Phase 3 — Authentication, staff identity and authorization  
 **Decision:** D-013 — Final staff roles and permission matrix  
@@ -14,7 +14,7 @@
 
 The project owner approved the canonical eight-role structure on 15 December 2026. This document turns that structure into a proposed permission-by-permission baseline for review.
 
-**The eight role names are approved; the grants in this document are not yet approved.** No role-permission assignments, authorization code, authentication code, migrations, staff accounts or production settings are created by this proposal. Do not implement the matrix until the owner explicitly approves it and the remaining security decisions that block the affected operation are recorded.
+**The eight-role structure, role-permission grants, location-scope semantics and cross-cutting authorization rules in this document were approved by the project owner on 15 December 2026.** This approval authorizes implementation of the documented authorization baseline on the Phase 3 work branch. It does not approve unresolved operational thresholds, the Super Admin bootstrap/recovery procedure, MFA policy, session timeouts, or production settings; those remain separate security decisions and must be resolved before the affected privileged operations are enabled.
 
 The proposal is least-privilege by default. An unlisted permission is denied. A role title alone never grants authority.
 
@@ -248,10 +248,10 @@ These choices must be resolved before the affected high-risk workflows are imple
 ## 9. Owner review checklist
 
 - [x] Eight canonical role names and Stage 1 mappings approved by the project owner on 15 December 2026.
-- [ ] Permission grants for all eight roles approved.
-- [ ] Location-scope semantics approved.
-- [ ] Separation-of-duties rules approved.
-- [ ] Super Admin bootstrap and MFA policy resolved.
+- [x] Permission grants for all eight roles approved on 15 December 2026.
+- [x] Location-scope semantics approved on 15 December 2026.
+- [x] Separation-of-duties rules approved on 15 December 2026.
+- [ ] Super Admin bootstrap/recovery procedure and MFA policy resolved separately.
 - [ ] Open operational thresholds retained for their appropriate later feature gates.
 
-**Approval record:** Role structure approved on 15 December 2026. The complete permission matrix and cross-cutting rules remain a proposal pending explicit owner approval. This document does not authorize implementation.
+**Approval record:** The project owner approved the eight-role structure, complete permission grants, location-scope semantics and cross-cutting authorization rules on 15 December 2026. This version is the approved Phase 3 authorization baseline and authorizes implementation of those approved rules in the Phase 3 branch. Separate security and operational decisions listed in Section 8 remain open; no production access or live business operation is authorized.
